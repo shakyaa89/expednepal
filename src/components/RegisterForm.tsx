@@ -1,0 +1,200 @@
+"use client";
+
+import axios from "axios";
+import { Eye, EyeOff, Lock, Mail, Phone, User } from "lucide-react";
+import { useState } from "react";
+
+function RegisterForm() {
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [fullname, setFullname] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [phoneNum, setPhoneNum] = useState("");
+
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+
+    try {
+      if (!fullname || !email || !password || !phoneNum) {
+        setError("All fields are required!");
+        return;
+      }
+
+      if (!email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) {
+        setError("Invalid email");
+        return;
+      }
+
+      if (!phoneNum.match(/^[0-9]{10}$/)) {
+        setError("Phone number must be exactly 10 numeric digits");
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        setError("Passwords must be same!");
+        return;
+      }
+
+      setLoading(true);
+
+      const response = await axios.post(
+        "http://localhost:3000/api/auth/register",
+        {
+          fullname,
+          email,
+          password,
+          phoneNum,
+        }
+      );
+
+      setSuccess(response?.data?.message);
+
+      setTimeout(() => setSuccess(""), 3000);
+
+      setFullname("");
+      setEmail("");
+      setPassword("");
+      setConfirmPassword("");
+      setPhoneNum("");
+
+      return;
+    } catch (error: any) {
+      if (error?.response?.data?.message) {
+        setError(error?.response?.data?.message);
+      }
+      console.log(error);
+      return;
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="space-y-5">
+      <div>
+        <label className="block text-sm font-semibold mb-2 text-[#144736]">
+          Full Name
+        </label>
+        <div className="relative">
+          <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 opacity-50 text-[#144736]" />
+          <input
+            type="text"
+            value={fullname}
+            onChange={(e) => setFullname(e.target.value)}
+            className="w-full pl-12 pr-4 py-3 rounded-xl text-[#144736] border-2 border-[#144736]/20 focus:outline-none transition-all"
+            placeholder="Snowy Peak"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label className="block text-sm font-semibold mb-2 text-[#144736]">
+          Email
+        </label>
+        <div className="relative">
+          <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 opacity-50 text-[#144736]" />
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="w-full pl-12 pr-4 py-3 rounded-xl text-[#144736] border-2 border-[#144736]/20 focus:outline-none transition-all"
+            placeholder="your@email.com"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label className="block text-sm font-semibold mb-2 text-[#144736]">
+          Phone Number
+        </label>
+        <div className="relative">
+          <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 opacity-50 text-[#144736]" />
+          <input
+            type="tel"
+            value={phoneNum}
+            onChange={(e) => setPhoneNum(e.target.value)}
+            className="w-full pl-12 pr-4 py-3 rounded-xl text-[#144736] border-2 border-[#144736]/20 focus:outline-none transition-all"
+            placeholder="9849999999"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label className="block text-sm font-semibold mb-2 text-[#144736]">
+          Password
+        </label>
+        <div className="relative">
+          <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 opacity-50 text-[#144736]" />
+          <input
+            type={showPassword ? "text" : "password"}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="w-full pl-12 pr-12 py-3 rounded-xl text-[#144736] border-2 border-[#144736]/20 focus:outline-none transition-all"
+            placeholder="••••••••"
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            className="absolute right-4 top-1/2 -translate-y-1/2 opacity-50 hover:opacity-100 transition-opacity"
+          >
+            {showPassword ? (
+              <EyeOff className="w-5 h-5 text-[#144736]" />
+            ) : (
+              <Eye className="w-5 h-5 text-[#144736]" />
+            )}
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <label className="block text-sm font-semibold mb-2 text-[#144736]">
+          Confirm Password
+        </label>
+        <div className="relative">
+          <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 opacity-50 text-[#144736]" />
+          <input
+            type={showConfirmPassword ? "text" : "password"}
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            className="w-full pl-12 pr-12 py-3 rounded-xl text-[#144736] border-2 border-[#144736]/20 focus:outline-none transition-all"
+            placeholder="••••••••"
+          />
+          <button
+            type="button"
+            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+            className="absolute right-4 top-1/2 -translate-y-1/2 opacity-50 hover:opacity-100 transition-opacity"
+          >
+            {showConfirmPassword ? (
+              <EyeOff className="w-5 h-5 text-[#144736]" />
+            ) : (
+              <Eye className="w-5 h-5 text-[#144736]" />
+            )}
+          </button>
+        </div>
+      </div>
+
+      {error && <p className="text-red-500 text-center font-bold">{error}</p>}
+
+      {success && (
+        <p className="text-green-500 text-center font-bold">{success}</p>
+      )}
+
+      <button
+        onClick={handleSubmit}
+        disabled={loading}
+        className="w-full py-4 rounded-xl text-white font-semibold text-lg hover:opacity-90 transition-opacity shadow-lg bg-[#144736]"
+      >
+        {!loading ? "Create Account" : "Registering..."}
+      </button>
+    </div>
+  );
+}
+
+export default RegisterForm;

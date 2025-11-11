@@ -1,0 +1,126 @@
+"use client";
+
+import { Mountain, Menu, X, User } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+
+export default function Navbar() {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  return (
+    <nav className="w-full transition-all duration-300 bg-[#144736]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between items-center h-20">
+          <div className="flex items-center space-x-2 cursor-pointer">
+            <Mountain className="w-8 h-8 text-white" />
+            <span className="text-2xl font-bold text-white">ExpedNepal</span>
+          </div>
+
+          <div className="hidden md:flex items-center space-x-8">
+            <Link
+              href="/"
+              className="text-white hover:opacity-80 transition-opacity font-medium"
+            >
+              Home
+            </Link>
+            <Link
+              href="#"
+              className="text-white hover:opacity-80 transition-opacity font-medium"
+            >
+              Expeditions
+            </Link>
+            <Link
+              href="#"
+              className="text-white hover:opacity-80 transition-opacity font-medium"
+            >
+              About
+            </Link>
+            <Link
+              href="#"
+              className="text-white hover:opacity-80 transition-opacity font-medium"
+            >
+              Contact
+            </Link>
+          </div>
+
+          <div className="hidden md:flex items-center space-x-4">
+            <Link
+              href="/auth"
+              className="p-2 text-white hover:opacity-80 transition-opacity"
+            >
+              <User className="w-5 h-5" />
+            </Link>
+            <button className="px-6 py-2 rounded-full border-2 border-white text-white hover:bg-white hover:text-[#144736] transition-all font-semibold">
+              Book Now
+            </button>
+          </div>
+
+          <button
+            className="md:hidden text-white p-2"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          >
+            {mobileMenuOpen ? (
+              <X className="w-6 h-6" />
+            ) : (
+              <Menu className="w-6 h-6" />
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile */}
+      <div
+        className={`md:hidden transition-all duration-300 ease-in-out bg-[#144736] ${
+          mobileMenuOpen
+            ? "max-h-96 opacity-100"
+            : "max-h-0 opacity-0 overflow-hidden"
+        }`}
+      >
+        <div className="px-4 pt-2 pb-6 space-y-3 border-t border-white border-opacity-20">
+          <Link
+            href="/"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block text-white py-3 hover:opacity-80 transition-opacity font-medium"
+          >
+            Home
+          </Link>
+          <Link
+            href="#"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block text-white py-3 hover:opacity-80 transition-opacity font-medium"
+          >
+            Expeditions
+          </Link>
+          <Link
+            href="#"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block text-white py-3 hover:opacity-80 transition-opacity font-medium"
+          >
+            About
+          </Link>
+          <Link
+            href="#"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block text-white py-3 hover:opacity-80 transition-opacity font-medium"
+          >
+            Contact
+          </Link>
+
+          <div className="pt-4 space-y-3">
+            <Link
+              href={"/auth"}
+              onClick={() => setMobileMenuOpen(false)}
+              className="w-full flex items-center justify-center gap-2 py-3 text-white hover:opacity-80 transition-opacity"
+            >
+              <User className="w-5 h-5" />
+              <span>Account</span>
+            </Link>
+            <button className="w-full py-3 rounded-full border-2 border-white text-white hover:bg-white hover:text-opacity-100 transition-all font-semibold">
+              Book Now
+            </button>
+          </div>
+        </div>
+      </div>
+    </nav>
+  );
+}
