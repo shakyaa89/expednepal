@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
-import { Nunito } from "next/font/google";
+// import { Nunito } from "next/font/google";
+import { Cormorant } from "next/font/google";
 import Footer from "@/components/Footer";
 
-const nunito = Nunito({
-  weight: ["200", "400", "700", "900"],
+// const nunito = Nunito({
+//   weight: ["200", "400", "700", "900"],
+//   subsets: ["latin"],
+// });
+
+const cormorant = Cormorant({
+  weight: ["300", "400", "500", "600", "700"],
   subsets: ["latin"],
 });
 
@@ -20,7 +26,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={nunito.className}>
+    <html lang="en" className={cormorant.className}>
       <body>
         <Navbar />
         {children}

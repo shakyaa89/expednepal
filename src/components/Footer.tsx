@@ -2,7 +2,7 @@ import { Mountain } from "lucide-react";
 
 function Footer() {
   return (
-    <footer className="py-12" style={{ backgroundColor: "#144736" }}>
+    <footer className="py-12 bg-[#144736]">
       <div className="max-w-7xl mx-auto px-4 text-center">
         <div className="flex items-center justify-center space-x-2 mb-4">
           <Mountain className="w-8 h-8 text-white" />

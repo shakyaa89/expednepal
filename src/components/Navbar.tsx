@@ -1,11 +1,37 @@
 "use client";
 
-import { Mountain, Menu, X, User } from "lucide-react";
+import { getUser } from "@/actions/getUser";
+import { Mountain, Menu, X, User, LogOutIcon } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import jwt from "jsonwebtoken";
+import axios from "axios";
+import { useRouter } from "next/navigation";
 
 export default function Navbar() {
+  const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [user, setUser] = useState<string | jwt.JwtPayload | null>(null);
+
+  useEffect(() => {
+    async function fetchUser() {
+      const user = await getUser();
+      setUser(user);
+    }
+    fetchUser();
+  }, []);
+
+  async function handleLogout() {
+    try {
+      await axios.post("http://localhost:3000/api/auth/logout");
+
+      router.refresh();
+      router.push("/auth");
+      setUser(null);
+    } catch (error) {
+      console.error(error);
+    }
+  }
 
   return (
     <nav className="w-full transition-all duration-300 bg-[#144736]">
@@ -44,12 +70,30 @@ export default function Navbar() {
           </div>
 
           <div className="hidden md:flex items-center space-x-4">
-            <Link
-              href="/auth"
-              className="p-2 text-white hover:opacity-80 transition-opacity"
-            >
-              <User className="w-5 h-5" />
-            </Link>
+            {user === null ? (
+              <Link
+                href="/auth"
+                className="p-2 text-white hover:opacity-80 transition-opacity"
+              >
+                <User className="w-5 h-5" />
+              </Link>
+            ) : (
+              <>
+                <Link
+                  href="/dashboard"
+                  className="p-2 text-white hover:opacity-80 transition-opacity"
+                >
+                  <User className="w-5 h-5" />
+                </Link>
+                <button
+                  onClick={handleLogout}
+                  className="p-2 text-white hover:opacity-80 transition-opacity"
+                >
+                  <LogOutIcon className="w-5 h-5" />
+                </button>
+              </>
+            )}
+
             <button className="px-6 py-2 rounded-full border-2 border-white text-white hover:bg-white hover:text-[#144736] transition-all font-semibold">
               Book Now
             </button>
@@ -72,7 +116,7 @@ export default function Navbar() {
       <div
         className={`md:hidden transition-all duration-300 ease-in-out bg-[#144736] ${
           mobileMenuOpen
-            ? "max-h-96 opacity-100"
+            ? "max-h-200 opacity-100"
             : "max-h-0 opacity-0 overflow-hidden"
         }`}
       >
@@ -91,6 +135,7 @@ export default function Navbar() {
           >
             Expeditions
           </Link>
+
           <Link
             href="#"
             onClick={() => setMobileMenuOpen(false)}

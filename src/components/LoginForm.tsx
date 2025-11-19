@@ -1,8 +1,38 @@
+"use client";
+
+import axios from "axios";
 import { Eye, EyeOff, Lock, Mail } from "lucide-react";
+import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 
 function LoginForm() {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const data = { email, password };
+
+    try {
+      const response = await axios.post(
+        "http://localhost:3000/api/auth/login",
+        data
+      );
+
+      console.log(response.data.message);
+
+      router.push("/");
+    } catch (error: any) {
+      if (error?.response?.data?.message) {
+        console.log(error?.response?.data?.message);
+      }
+      console.log(error);
+      return;
+    }
+  }
 
   return (
     <div className="space-y-5">
@@ -14,6 +44,8 @@ function LoginForm() {
           <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 opacity-50 text-[#144736]" />
           <input
             type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             className="w-full pl-12 pr-4 py-3 rounded-xl text-[#144736] border-2 border-[#144736]/20 focus:outline-none transition-all"
             placeholder="your@email.com"
           />
@@ -28,6 +60,8 @@ function LoginForm() {
           <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 opacity-50 text-[#144736]" />
           <input
             type={showPassword ? "text" : "password"}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
             className="w-full pl-12 pr-12 py-3 rounded-xl text-[#144736] border-2 border-[#144736]/20 focus:outline-none transition-all"
             placeholder="••••••••"
           />
@@ -45,7 +79,10 @@ function LoginForm() {
         </div>
       </div>
 
-      <button className="w-full py-4 rounded-xl text-white font-semibold text-lg hover:opacity-90 transition-opacity shadow-lg bg-[#144736]">
+      <button
+        onClick={handleSubmit}
+        className="w-full py-4 rounded-xl text-white font-semibold text-lg hover:opacity-90 transition-opacity shadow-lg bg-[#144736]"
+      >
         Login
       </button>
     </div>

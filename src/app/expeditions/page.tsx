@@ -1,7 +1,7 @@
 import React from "react";
 
 function page() {
-  return <div></div>;
+  return <div>This is the expedition page</div>;
 }
 
 export default page;

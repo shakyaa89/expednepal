@@ -1,8 +1,6 @@
 import connectDB from "@/lib/db";
-import User from "@/models/user.model";
-import bcrypt from "bcryptjs";
 import { NextRequest, NextResponse } from "next/server";
-import jwt from "jsonwebtoken";
+import { loginUser } from "@/controllers/auth.controller";
 
 export async function POST(req: NextRequest) {
   await connectDB();
@@ -16,41 +14,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const user = await User.findOne({ email });
-    if (!user) {
-      return NextResponse.json(
-        { message: "User not found" },
-        {
-          status: 404,
-        }
-      );
-    }
-
-    const compare = await bcrypt.compare(password, user.password);
-
-    if (!compare) {
-      return NextResponse.json(
-        { message: "Invalid credentials" },
-        {
-          status: 401,
-        }
-      );
-    }
-
-    const token = jwt.sign(
-      {
-        userId: user._id,
-        userRole: user.role,
-      },
-      process.env.JWT_SECRET_KEY!,
-      {
-        expiresIn: "1d",
-      }
-    );
+    const { user, token } = await loginUser(email, password);
 
     const response = NextResponse.json({
       message: "Login successful",
       status: 200,
+      user,
     });
 
     response.cookies.set("jwtToken", token, {
@@ -62,8 +31,16 @@ export async function POST(req: NextRequest) {
     });
 
     return response;
-  } catch (err) {
-    console.error(err);
+  } catch (err: any) {
+    if (err.message === "Invalid Credentials") {
+      return NextResponse.json(
+        { message: err.message },
+        {
+          status: 401,
+        }
+      );
+    }
+    console.log(err);
     return NextResponse.json(
       { message: "Server error" },
       {

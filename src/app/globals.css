@@ -1,8 +1,7 @@
 @import "tailwindcss";
 
 body {
-  background-color: #e7ede9;
-  color: #e7ede9;
+  color: #fff;
 }
 
 button {
