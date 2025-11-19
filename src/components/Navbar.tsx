@@ -50,7 +50,7 @@ export default function Navbar() {
               Home
             </Link>
             <Link
-              href="#"
+              href="/expeditions"
               className="text-white hover:opacity-80 transition-opacity font-medium"
             >
               Expeditions
@@ -129,7 +129,7 @@ export default function Navbar() {
             Home
           </Link>
           <Link
-            href="#"
+            href="/expeditions"
             onClick={() => setMobileMenuOpen(false)}
             className="block text-white py-3 hover:opacity-80 transition-opacity font-medium"
           >

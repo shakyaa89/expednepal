@@ -1,18 +1,21 @@
 "use client";
 
 import { Compass, Calendar, Users, ArrowRight } from "lucide-react";
+import Link from "next/link";
 
 export default function HomePage() {
   const expeditions = [
     {
-      title: "Annapurna Base Camp Trek",
+      id: 1,
+      title: "Annapurna Circuit",
       location: "Nepal",
-      duration: "14 Days",
-      difficulty: "Advanced",
+      duration: "10 Days",
+      difficulty: "Intermediate",
       image:
-        "https://destination.missionsummittreks.com/storage/tour/3RPf9a4plOpembPu1699488000.jpeg",
+        "https://www.intrepidtravel.com/adventures/wp-content/uploads/2018/05/Hiker-800.jpg",
     },
     {
+      id: 2,
       title: "Langtang Valley Adventure",
       location: "Nepal",
       duration: "10 Days",
@@ -21,10 +24,11 @@ export default function HomePage() {
         "https://nepalhikingadventure.com/wp-content/uploads/2019/07/Langtang_Lerung.jpg",
     },
     {
-      title: "Everest View Explorer",
+      id: 3,
+      title: "Everest Base Camp",
       location: "Nepal",
-      duration: "7 Days",
-      difficulty: "Challenging",
+      duration: "10 Days",
+      difficulty: "Advanced",
       image:
         "https://cdn.kimkim.com/files/a/content_articles/featured_photos/37786fcfb640790d93bf797034b871606f3f8768/big-b2f4246db6a80e1506d6e26943670b54.jpg",
     },
@@ -50,9 +54,12 @@ export default function HomePage() {
             destinations on Earth
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <button className="px-8 py-4 bg-[#144736] rounded-full text-white font-semibold text-lg flex items-center justify-center gap-2 hover:opacity-90 transition-opacity">
+            <Link
+              href="/expeditions"
+              className="px-8 py-4 bg-[#144736] rounded-full text-white font-semibold text-lg flex items-center justify-center gap-2 hover:opacity-90 transition-opacity"
+            >
               View Expeditions <ArrowRight className="w-5 h-5" />
-            </button>
+            </Link>
             <button className="px-8 py-4 rounded-full font-semibold text-lg border-2 border-[#144736] text-[#144736] hover:bg-[#144736] hover:text-white hover:border-[#144736] transition-all">
               Learn More
             </button>
@@ -131,15 +138,15 @@ export default function HomePage() {
           {expeditions.map((expedition, index) => (
             <div
               key={index}
-              className=" rounded-2xl h-40 hover:h-100 overflow-hidden shadow-lg hover:shadow-2xl transition-all hover:-translate-y-2 duration-300"
+              className=" rounded-2xl h-40 hover:h-100 z-10 overflow-hidden shadow-lg hover:shadow-2xl transition-all hover:-translate-y-2 duration-300"
             >
-              <div className="relative  h-full overflow-hidden">
+              <div className="group relative h-full overflow-hidden ">
                 <img
                   src={expedition.image}
                   alt={expedition.title}
                   className="w-full h-full object-cover hover:scale-110 transition-transform duration-500"
                 />
-                <div className="absolute inset-0 p-6 h-full flex flex-col items-start justify-end bg-black/20">
+                <div className="absolute inset-0 p-6 h-full flex flex-col items-start justify-end bg-black/20 group-hover:bg-black/70 transition-all duration-300">
                   <h3 className="text-2xl font-bold text-white mb-3">
                     {expedition.title}
                   </h3>
@@ -165,7 +172,7 @@ export default function HomePage() {
           <p className="text-xl mb-8 text-white opacity-90">
             Join thousands of adventurers who have discovered the world with us
           </p>
-          <button className="px-10 py-4 rounded-full text-lg font-semibold border-2 border-white hover:bg-[#E7EDE9] hover:text-[#144736] transition-all">
+          <button className="px-10 py-4 rounded-full text-white text-lg font-semibold border-2 border-white hover:bg-[#E7EDE9] hover:text-[#144736] transition-all">
             Start Planning
           </button>
         </div>
