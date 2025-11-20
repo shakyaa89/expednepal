@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { signOut } from "next-auth/react";
+import toast from "react-hot-toast";
 
 export default function Navbar() {
   const router = useRouter();
@@ -20,6 +21,8 @@ export default function Navbar() {
   async function handleLogout() {
     signOut({ redirect: false }).then(() => {
       router.push("/auth");
+      toast.success("Logged out successfully");
+      setMobileMenuOpen(false);
     });
   }
 
@@ -142,14 +145,31 @@ export default function Navbar() {
           </Link>
 
           <div className="pt-4 space-y-3">
-            <Link
-              href={"/auth"}
-              onClick={() => setMobileMenuOpen(false)}
-              className="w-full flex items-center justify-center gap-2 py-3 text-white hover:opacity-80 transition-opacity"
-            >
-              <User className="w-5 h-5" />
-              <span>Account</span>
-            </Link>
+            {session ? (
+              <>
+                <Link
+                  href="/dashboard"
+                  className="w-full flex items-center justify-center gap-2 py-3 text-white hover:opacity-80 transition-opacity"
+                >
+                  <User className="w-5 h-5" /> Dashboard
+                </Link>
+                <button
+                  onClick={handleLogout}
+                  className="w-full flex items-center justify-center gap-2 py-3 text-white hover:opacity-80 transition-opacity"
+                >
+                  <LogOutIcon className="w-5 h-5" /> Logout
+                </button>
+              </>
+            ) : (
+              <Link
+                href={"/auth"}
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full flex items-center justify-center gap-2 py-3 text-white hover:opacity-80 transition-opacity"
+              >
+                <User className="w-5 h-5" />
+                <span>Account</span>
+              </Link>
+            )}
             <button className="w-full py-3 rounded-full border-2 border-white text-white hover:bg-white hover:text-opacity-100 transition-all font-semibold">
               Book Now
             </button>

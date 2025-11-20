@@ -4,6 +4,7 @@ import Navbar from "@/components/Navbar";
 import { Cormorant } from "next/font/google";
 import Footer from "@/components/Footer";
 import { SessionProvider } from "next-auth/react";
+import { Toaster } from "react-hot-toast";
 
 const cormorant = Cormorant({
   weight: ["300", "400", "500", "600", "700"],
@@ -22,6 +23,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={cormorant.className}>
+      <Toaster position="top-center" />
       <SessionProvider>
         <body>
           <Navbar />

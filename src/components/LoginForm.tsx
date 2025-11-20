@@ -5,6 +5,7 @@ import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { signIn } from "next-auth/react";
+import toast from "react-hot-toast";
 
 function LoginForm() {
   const router = useRouter();
@@ -13,25 +14,33 @@ function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
 
-    const res = await signIn("credentials", {
-      redirect: false,
-      email,
-      password,
-    });
+    setLoading(true);
+    try {
+      const res = await signIn("credentials", {
+        redirect: false,
+        email,
+        password,
+      });
 
-    if (res?.error) {
-      if (!email || !password) {
-        setError("Email and password are required");
-      } else {
-        setError("Invalid email or password");
+      if (res?.error) {
+        if (!email || !password) {
+          toast.error("Email and password are required");
+        } else {
+          toast.error("Invalid email or password");
+        }
+      } else if (res?.ok) {
+        router.push("/"); // redirect after login
+        toast.success("Logged in successfully");
       }
-    } else if (res?.ok) {
-      router.push("/"); // redirect after login
+    } catch (error) {
+      toast.error("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -80,10 +89,9 @@ function LoginForm() {
         </div>
       </div>
 
-      {error && <p className="text-red-600 font-medium text-center">{error}</p>}
-
       <button
         onClick={handleSubmit}
+        disabled={loading}
         className="w-full py-4 rounded-xl text-white font-semibold text-lg hover:opacity-90 transition-opacity shadow-lg bg-[#144736]"
       >
         Login

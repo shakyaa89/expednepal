@@ -3,6 +3,7 @@
 import axios from "axios";
 import { Eye, EyeOff, Lock, Mail, Phone, User } from "lucide-react";
 import { useState } from "react";
+import toast from "react-hot-toast";
 
 function RegisterForm() {
   const [showPassword, setShowPassword] = useState(false);
@@ -13,9 +14,6 @@ function RegisterForm() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [phoneNum, setPhoneNum] = useState("");
 
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
-
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -23,22 +21,22 @@ function RegisterForm() {
 
     try {
       if (!fullname || !email || !password || !phoneNum) {
-        setError("All fields are required!");
+        toast.error("All fields are required!");
         return;
       }
 
       if (!email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) {
-        setError("Invalid email");
+        toast.error("Invalid email");
         return;
       }
 
       if (!phoneNum.match(/^[0-9]{10}$/)) {
-        setError("Phone number must be exactly 10 numeric digits");
+        toast.error("Phone number must be exactly 10 numeric digits");
         return;
       }
 
       if (password !== confirmPassword) {
-        setError("Passwords must be same!");
+        toast.error("Passwords must be same!");
         return;
       }
 
@@ -54,9 +52,7 @@ function RegisterForm() {
         }
       );
 
-      setSuccess(response?.data?.message);
-
-      setTimeout(() => setSuccess(""), 3000);
+      toast.success(response?.data?.message);
 
       setFullname("");
       setEmail("");
@@ -67,7 +63,7 @@ function RegisterForm() {
       return;
     } catch (error: any) {
       if (error?.response?.data?.message) {
-        setError(error?.response?.data?.message);
+        toast.error(error?.response?.data?.message);
       }
       console.log(error);
       return;
@@ -179,12 +175,6 @@ function RegisterForm() {
           </button>
         </div>
       </div>
-
-      {error && <p className="text-red-500 text-center font-bold">{error}</p>}
-
-      {success && (
-        <p className="text-green-500 text-center font-bold">{success}</p>
-      )}
 
       <button
         onClick={handleSubmit}
