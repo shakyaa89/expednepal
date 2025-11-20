@@ -2,7 +2,7 @@
 
 import LoginForm from "@/components/LoginForm";
 import RegisterForm from "@/components/RegisterForm";
-import { Mountain, Mail, Lock, User, Phone, Eye, EyeOff } from "lucide-react";
+import { Mountain } from "lucide-react";
 import { useState } from "react";
 
 export default function AuthPages() {

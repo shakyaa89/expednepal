@@ -32,27 +32,24 @@ export const registerUser = async (
 
 export const loginUser = async (email: string, password: string) => {
   const user = await User.findOne({ email });
-  if (!user) {
-    throw new Error("Invalid Credentials");
-  }
+
+  if (!user) return null;
 
   const compare = await bcrypt.compare(password, user.password);
 
-  if (!compare) {
-    throw new Error("Invalid Credentials");
-  }
+  if (!compare) return null;
 
-  const token = jwt.sign(
-    {
-      userId: user._id,
-      userRole: user.role,
-      user: user,
-    },
-    process.env.JWT_SECRET_KEY!,
-    {
-      expiresIn: "1d",
-    }
-  );
+  // const token = jwt.sign(
+  //   {
+  //     userId: user._id,
+  //     userRole: user.role,
+  //     user: user,
+  //   },
+  //   process.env.JWT_SECRET_KEY!,
+  //   {
+  //     expiresIn: "1d",
+  //   }
+  // );
 
-  return { user, token };
+  return { user };
 };

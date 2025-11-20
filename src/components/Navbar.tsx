@@ -1,36 +1,26 @@
 "use client";
 
-import { getUser } from "@/actions/getUser";
 import { Mountain, Menu, X, User, LogOutIcon } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import jwt from "jsonwebtoken";
-import axios from "axios";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
+import { signOut } from "next-auth/react";
 
 export default function Navbar() {
   const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [user, setUser] = useState<string | jwt.JwtPayload | null>(null);
 
-  useEffect(() => {
-    async function fetchUser() {
-      const user = await getUser();
-      setUser(user);
-    }
-    fetchUser();
-  }, []);
+  const { data: session } = useSession();
+
+  if (session) {
+    console.log("Session User:", session?.user);
+  }
 
   async function handleLogout() {
-    try {
-      await axios.post("http://localhost:3000/api/auth/logout");
-
-      router.refresh();
+    signOut({ redirect: false }).then(() => {
       router.push("/auth");
-      setUser(null);
-    } catch (error) {
-      console.error(error);
-    }
+    });
   }
 
   return (
@@ -70,7 +60,7 @@ export default function Navbar() {
           </div>
 
           <div className="hidden md:flex items-center space-x-4">
-            {user === null ? (
+            {!session ? (
               <Link
                 href="/auth"
                 className="p-2 text-white hover:opacity-80 transition-opacity"

@@ -4,6 +4,7 @@ import axios from "axios";
 import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
+import { signIn } from "next-auth/react";
 
 function LoginForm() {
   const router = useRouter();
@@ -12,25 +13,25 @@ function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
+  const [error, setError] = useState("");
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const data = { email, password };
 
-    try {
-      const response = await axios.post(
-        "http://localhost:3000/api/auth/login",
-        data
-      );
+    const res = await signIn("credentials", {
+      redirect: false,
+      email,
+      password,
+    });
 
-      console.log(response.data.message);
-
-      router.push("/");
-    } catch (error: any) {
-      if (error?.response?.data?.message) {
-        console.log(error?.response?.data?.message);
+    if (res?.error) {
+      if (!email || !password) {
+        setError("Email and password are required");
+      } else {
+        setError("Invalid email or password");
       }
-      console.log(error);
-      return;
+    } else if (res?.ok) {
+      router.push("/"); // redirect after login
     }
   }
 
@@ -78,6 +79,8 @@ function LoginForm() {
           </button>
         </div>
       </div>
+
+      {error && <p className="text-red-600 font-medium text-center">{error}</p>}
 
       <button
         onClick={handleSubmit}

@@ -1,14 +1,9 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
-// import { Nunito } from "next/font/google";
 import { Cormorant } from "next/font/google";
 import Footer from "@/components/Footer";
-
-// const nunito = Nunito({
-//   weight: ["200", "400", "700", "900"],
-//   subsets: ["latin"],
-// });
+import { SessionProvider } from "next-auth/react";
 
 const cormorant = Cormorant({
   weight: ["300", "400", "500", "600", "700"],
@@ -27,11 +22,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={cormorant.className}>
-      <body>
-        <Navbar />
-        {children}
-        <Footer />
-      </body>
+      <SessionProvider>
+        <body>
+          <Navbar />
+          {children}
+          <Footer />
+        </body>
+      </SessionProvider>
     </html>
   );
 }
