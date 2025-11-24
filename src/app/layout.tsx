@@ -23,14 +23,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={cormorant.className}>
-      <Toaster position="top-center" />
-      <SessionProvider>
-        <body>
+      <body>
+        <SessionProvider>
+          <Toaster position="top-center" />
           <Navbar />
           {children}
           <Footer />
-        </body>
-      </SessionProvider>
+        </SessionProvider>
+      </body>
     </html>
   );
 }

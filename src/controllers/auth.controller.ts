@@ -1,7 +1,5 @@
 import User from "@/models/user.model";
 import bcrypt from "bcryptjs";
-import { NextResponse } from "next/server";
-import jwt from "jsonwebtoken";
 
 export const registerUser = async (
   fullname: string,
@@ -12,7 +10,7 @@ export const registerUser = async (
 ) => {
   const existingUser = await User.findOne({ email });
   if (existingUser) {
-    throw new Error("Email already registered");
+    throw new Error("User with this email is already registered!");
   }
 
   const hashedPassword = await bcrypt.hash(password, 10);

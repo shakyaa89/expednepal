@@ -1,7 +1,7 @@
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 
-export default async function ProtectedLayout({
+export default async function GuestLayout({
   children,
 }: {
   children: React.ReactNode;

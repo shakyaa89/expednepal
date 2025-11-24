@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
       user,
     });
   } catch (err: any) {
-    if (err.message === "Email already registered") {
+    if (err.message) {
       return NextResponse.json({ message: err.message }, { status: 409 });
     }
     console.error(err);

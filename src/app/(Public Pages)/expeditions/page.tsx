@@ -160,6 +160,7 @@ export default function Page() {
       </button>
 
       <div className="flex flex-row max-sm:flex-col">
+        {/* Filters */}
         <div
           className={`w-64 h-screen p-6 border-r border-[#144736]/40 bg-transparent max-sm:w-full max-sm:h-auto max-sm:border-r-0 max-sm:border-b max-sm:p-4 ${
             open ? "max-sm:block" : "max-sm:hidden"
@@ -281,6 +282,7 @@ export default function Page() {
           </div>
         </div>
 
+        {/* Expeditions Grid */}
         <div className="w-full flex flex-col">
           <h1 className="text-4xl text-bold p-4 flex">Expeditions</h1>
 
@@ -291,6 +293,7 @@ export default function Page() {
                 className="relative group rounded shadow-sm w-full aspect-square overflow-hidden"
               >
                 <img
+                  loading="lazy"
                   src={expedition.image}
                   alt={expedition.title}
                   className="absolute inset-0 w-full h-full object-cover"

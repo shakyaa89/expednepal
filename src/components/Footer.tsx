@@ -9,7 +9,7 @@ function Footer() {
           <span className="text-2xl font-bold text-white">ExpedNepal</span>
         </div>
         <p className="text-white opacity-70">
-          © 2024 ExpedNepal. All rights reserved.
+          ©{new Date().getFullYear()} ExpedNepal. All rights reserved.
         </p>
       </div>
     </footer>
