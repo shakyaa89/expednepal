@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 
 const expeditions = [
@@ -288,34 +289,36 @@ export default function Page() {
 
           <div className="flex-1 p-4 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-4">
             {filteredExpeditions.map((expedition) => (
-              <div
-                key={expedition.id}
-                className="relative group rounded shadow-sm w-full aspect-square overflow-hidden"
-              >
-                <img
-                  loading="lazy"
-                  src={expedition.image}
-                  alt={expedition.title}
-                  className="absolute inset-0 w-full h-full object-cover"
-                />
-                <div className="absolute p-4 sm:p-1 md:p-3 lg:p-6 inset-0 bg-black/40 select-none group-hover:bg-black/80 transition-all duration-300 flex flex-col justify-end items-start text-white">
-                  <h3 className="font-semibold text-3xl text-center">
-                    {expedition.title}
-                  </h3>
+              <Link href={`/expeditionsdetails`}>
+                <div
+                  key={expedition.id}
+                  className="relative group rounded shadow-sm w-full aspect-square overflow-hidden"
+                >
+                  <img
+                    loading="lazy"
+                    src={expedition.image}
+                    alt={expedition.title}
+                    className="absolute inset-0 w-full h-full object-cover"
+                  />
+                  <div className="absolute p-4 sm:p-1 md:p-3 lg:p-6 inset-0 bg-black/40 select-none group-hover:bg-black/80 transition-all duration-300 flex flex-col justify-end items-start text-white">
+                    <h3 className="font-semibold text-3xl text-center">
+                      {expedition.title}
+                    </h3>
 
-                  <p className="text-lg mb-1">
-                    Duration: {expedition.duration}
-                  </p>
+                    <p className="text-lg mb-1">
+                      Duration: {expedition.duration}
+                    </p>
 
-                  <p className="text-lg mb-2 capitalize">
-                    Budget: {expedition.budget}
-                  </p>
+                    <p className="text-lg mb-2 capitalize">
+                      Budget: {expedition.budget}
+                    </p>
 
-                  <span className="px-3 py-1 rounded-full text-sm font-semibold text-white mb-3 bg-[#144736] capitalize">
-                    {expedition.location} • {expedition.difficulty}
-                  </span>
+                    <span className="px-3 py-1 rounded-full text-sm font-semibold text-white mb-3 bg-[#144736] capitalize">
+                      {expedition.location} • {expedition.difficulty}
+                    </span>
+                  </div>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </div>

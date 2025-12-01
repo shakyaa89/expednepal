@@ -30,10 +30,12 @@ export default function Navbar() {
     <nav className="w-full transition-all duration-300 bg-[#144736]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-20">
-          <div className="flex items-center space-x-2 cursor-pointer">
-            <Mountain className="w-8 h-8 text-white" />
-            <span className="text-2xl font-bold text-white">ExpedNepal</span>
-          </div>
+          <Link href="/">
+            <div className="flex items-center space-x-2 cursor-pointer">
+              <Mountain className="w-8 h-8 text-white" />
+              <span className="text-2xl font-bold text-white">ExpedNepal</span>
+            </div>
+          </Link>
 
           <div className="hidden md:flex items-center space-x-8">
             <Link
@@ -49,13 +51,13 @@ export default function Navbar() {
               Expeditions
             </Link>
             <Link
-              href="#"
+              href="aboutus"
               className="text-white hover:opacity-80 transition-opacity font-medium"
             >
               About
             </Link>
             <Link
-              href="#"
+              href="contactus"
               className="text-white hover:opacity-80 transition-opacity font-medium"
             >
               Contact
@@ -64,16 +66,21 @@ export default function Navbar() {
 
           <div className="hidden md:flex items-center space-x-4">
             {!session ? (
-              <Link
-                href="/auth"
-                className="p-2 text-white hover:opacity-80 transition-opacity"
-              >
-                <User className="w-5 h-5" />
-              </Link>
+              <>
+                <Link
+                  href="/auth"
+                  className="p-2 text-white hover:opacity-80 transition-opacity"
+                >
+                  <User className="w-5 h-5" />
+                </Link>
+                <button className="px-6 py-2 rounded-full border-2 border-white text-white hover:bg-white hover:text-[#144736] transition-all font-semibold">
+                  Book Now
+                </button>
+              </>
             ) : (
               <>
                 <Link
-                  href="/dashboard"
+                  href="/profile"
                   className="p-2 text-white hover:opacity-80 transition-opacity"
                 >
                   <User className="w-5 h-5" />
@@ -86,10 +93,6 @@ export default function Navbar() {
                 </button>
               </>
             )}
-
-            <button className="px-6 py-2 rounded-full border-2 border-white text-white hover:bg-white hover:text-[#144736] transition-all font-semibold">
-              Book Now
-            </button>
           </div>
 
           <button
@@ -130,14 +133,14 @@ export default function Navbar() {
           </Link>
 
           <Link
-            href="#"
+            href="/aboutus"
             onClick={() => setMobileMenuOpen(false)}
             className="block text-white py-3 hover:opacity-80 transition-opacity font-medium"
           >
             About
           </Link>
           <Link
-            href="#"
+            href="/contactus"
             onClick={() => setMobileMenuOpen(false)}
             className="block text-white py-3 hover:opacity-80 transition-opacity font-medium"
           >
@@ -148,10 +151,11 @@ export default function Navbar() {
             {session ? (
               <>
                 <Link
-                  href="/dashboard"
+                  href="/profile"
+                  onClick={() => setMobileMenuOpen(false)}
                   className="w-full flex items-center justify-center gap-2 py-3 text-white hover:opacity-80 transition-opacity"
                 >
-                  <User className="w-5 h-5" /> Dashboard
+                  <User className="w-5 h-5" /> Profile
                 </Link>
                 <button
                   onClick={handleLogout}

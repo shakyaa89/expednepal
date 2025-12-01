@@ -1,6 +1,7 @@
 "use client";
 
 import { User, Mail, Calendar, MapPin, Edit3 } from "lucide-react";
+import { useSession } from "next-auth/react";
 
 export default function ProfilePage() {
   const user = {
@@ -12,20 +13,7 @@ export default function ProfilePage() {
       "https://images.unsplash.com/photo-1502685104226-ee32379fefbe?w=800&q=80",
   };
 
-  const pastExpeditions = [
-    {
-      title: "Langtang Valley Adventure",
-      date: "May 2023",
-      image:
-        "https://nepalhikingadventure.com/wp-content/uploads/2019/07/Langtang_Lerung.jpg",
-    },
-    {
-      title: "Everest Base Camp",
-      date: "Oct 2022",
-      image:
-        "https://cdn.kimkim.com/files/a/content_articles/featured_photos/37786fcfb640790d93bf797034b871606f3f8768/big-b2f4246db6a80e1506d6e26943670b54.jpg",
-    },
-  ];
+  const { data: session } = useSession();
 
   return (
     <div className="min-h-screen bg-[#E7EDE9] pt-10 pb-20 px-4">
@@ -54,7 +42,7 @@ export default function ProfilePage() {
                 style={{ color: "#144736" }}
               >
                 <p className="flex items-center gap-2 justify-center md:justify-start">
-                  <Mail className="w-5 h-5" /> {user.email}
+                  <Mail className="w-5 h-5" /> {session?.user?.email}
                 </p>
                 <p className="flex items-center gap-2 justify-center md:justify-start">
                   <Calendar className="w-5 h-5" /> Joined: {user.joined}
@@ -71,48 +59,6 @@ export default function ProfilePage() {
                 </span>
               </button>
             </div>
-          </div>
-        </div>
-
-        {/* Past Expeditions */}
-        <div>
-          <h2
-            className="text-4xl font-bold mb-8 text-center"
-            style={{ color: "#144736" }}
-          >
-            Past Expeditions
-          </h2>
-
-          <div className="grid md:grid-cols-2 gap-8">
-            {pastExpeditions.map((trip, index) => (
-              <div
-                key={index}
-                className="rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all hover:-translate-y-2 duration-300"
-              >
-                <div className="relative h-56 w-full overflow-hidden">
-                  <img
-                    src={trip.image}
-                    alt={trip.title}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-
-                <div className="p-6 bg-white">
-                  <h3
-                    className="text-2xl font-bold mb-2"
-                    style={{ color: "#144736" }}
-                  >
-                    {trip.title}
-                  </h3>
-                  <p
-                    className="opacity-70 text-lg"
-                    style={{ color: "#144736" }}
-                  >
-                    {trip.date}
-                  </p>
-                </div>
-              </div>
-            ))}
           </div>
         </div>
 

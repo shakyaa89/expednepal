@@ -94,7 +94,7 @@ function RegisterForm() {
             Email
           </label>
           <div className="relative">
-            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 opacity-50 text-[#144736]" />
+            <Mail className="absolute top-1/2 -translate-y-1/2 w-5 h-5 opacity-50 left-4 text-[#144736]" />
             <input
               type="email"
               value={email}
@@ -137,7 +137,7 @@ function RegisterForm() {
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-4 top-1/2 -translate-y-1/2 opacity-50 hover:opacity-100 transition-opacity"
+              className="absolute transition-opacity -translate-y-1/2 opacity-50 right-4 top-1/2 hover:opacity-100"
             >
               {showPassword ? (
                 <EyeOff className="w-5 h-5 text-[#144736]" />
@@ -164,7 +164,7 @@ function RegisterForm() {
             <button
               type="button"
               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-              className="absolute right-4 top-1/2 -translate-y-1/2 opacity-50 hover:opacity-100 transition-opacity"
+              className="absolute transition-opacity -translate-y-1/2 opacity-50 right-4 top-1/2 hover:opacity-100"
             >
               {showConfirmPassword ? (
                 <EyeOff className="w-5 h-5 text-[#144736]" />

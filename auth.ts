@@ -1,8 +1,21 @@
-// src/auth.ts or root auth.ts
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { loginUser } from "@/controllers/auth.controller";
 import connectDB from "@/lib/db";
+
+interface MyUser {
+  id: string;
+  email: string;
+  fullname: string;
+  role: string;
+}
+
+interface MyToken {
+  id?: string;
+  email?: string;
+  fullname?: string;
+  role?: string;
+}
 
 export const { handlers, auth } = NextAuth({
   session: {
@@ -18,9 +31,7 @@ export const { handlers, auth } = NextAuth({
       async authorize(credentials) {
         await connectDB();
 
-        if (!credentials?.email || !credentials?.password) {
-          return null;
-        }
+        if (!credentials?.email || !credentials?.password) return null;
 
         try {
           const login = await loginUser(
@@ -44,4 +55,24 @@ export const { handlers, auth } = NextAuth({
       },
     }),
   ],
+  callbacks: {
+    async jwt({ token, user }: { token: any; user?: any }) {
+      if (user) {
+        token.id = user.id;
+        token.email = user.email;
+        token.fullname = user.fullname;
+        token.role = user.role;
+      }
+      return token;
+    },
+    async session({ session, token }: { session: any; token: any }) {
+      if (session.user) {
+        session.user.id = token.id;
+        session.user.email = token.email;
+        session.user.fullname = token.fullname;
+        session.user.role = token.role;
+      }
+      return session;
+    },
+  },
 });
