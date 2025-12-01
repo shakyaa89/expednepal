@@ -14,13 +14,11 @@ export default function Navbar() {
 
   const { data: session } = useSession();
 
-  if (session) {
-    console.log("Session User:", session?.user);
-  }
+  const user = (session as any)?.user;
 
   async function handleLogout() {
     signOut({ redirect: false }).then(() => {
-      router.push("/auth");
+      router.push("/");
       toast.success("Logged out successfully");
       setMobileMenuOpen(false);
     });
@@ -91,6 +89,14 @@ export default function Navbar() {
                 >
                   <LogOutIcon className="w-5 h-5" />
                 </button>
+                {user?.role === "admin" && (
+                  <Link
+                    href="/dashboard"
+                    className="px-6 py-2 rounded-full border-2 border-white text-white hover:bg-white hover:text-[#144736] transition-all font-semibold"
+                  >
+                    Admin Dashboard
+                  </Link>
+                )}
               </>
             )}
           </div>

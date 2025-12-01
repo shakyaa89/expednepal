@@ -3,20 +3,6 @@ import Credentials from "next-auth/providers/credentials";
 import { loginUser } from "@/controllers/auth.controller";
 import connectDB from "@/lib/db";
 
-interface MyUser {
-  id: string;
-  email: string;
-  fullname: string;
-  role: string;
-}
-
-interface MyToken {
-  id?: string;
-  email?: string;
-  fullname?: string;
-  role?: string;
-}
-
 export const { handlers, auth } = NextAuth({
   session: {
     strategy: "jwt",
@@ -48,6 +34,8 @@ export const { handlers, auth } = NextAuth({
             email: user.email,
             fullname: user.fullname,
             role: user.role,
+            phoneNum: user.phoneNum,
+            userLocation: user.userLocation,
           };
         } catch {
           return null;
@@ -62,6 +50,8 @@ export const { handlers, auth } = NextAuth({
         token.email = user.email;
         token.fullname = user.fullname;
         token.role = user.role;
+        token.phoneNum = user.phoneNum;
+        token.userLocation = user.userLocation;
       }
       return token;
     },
@@ -71,6 +61,9 @@ export const { handlers, auth } = NextAuth({
         session.user.email = token.email;
         session.user.fullname = token.fullname;
         session.user.role = token.role;
+        session.user.user = token.user;
+        session.user.phoneNum = token.phoneNum;
+        session.user.userLocation = token.userLocation;
       }
       return session;
     },

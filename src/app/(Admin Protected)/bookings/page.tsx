@@ -2,7 +2,7 @@ export default function Page() {
   const bookings = [
     {
       id: 1,
-      name: "Alice B.",
+      name: "Shakyaa",
       expedition: "Everest Base Camp",
       amount: "$1200",
       status: "Confirmed",
@@ -10,7 +10,7 @@ export default function Page() {
     },
     {
       id: 2,
-      name: "Rahul K.",
+      name: "Maharjan",
       expedition: "Annapurna Circuit",
       amount: "$900",
       status: "Pending",
@@ -18,7 +18,7 @@ export default function Page() {
     },
     {
       id: 3,
-      name: "Maya S.",
+      name: "Bajracharya",
       expedition: "Poon Hill Trek",
       amount: "$250",
       status: "Cancelled",

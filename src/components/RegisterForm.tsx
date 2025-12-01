@@ -1,7 +1,7 @@
 "use client";
 
 import axios from "axios";
-import { Eye, EyeOff, Lock, Mail, Phone, User } from "lucide-react";
+import { Eye, EyeOff, Globe, Lock, Mail, Phone, User } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
@@ -13,6 +13,7 @@ function RegisterForm() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [phoneNum, setPhoneNum] = useState("");
+  const [location, setLocation] = useState("");
 
   const [loading, setLoading] = useState(false);
 
@@ -20,7 +21,7 @@ function RegisterForm() {
     e.preventDefault();
 
     try {
-      if (!fullname || !email || !password || !phoneNum) {
+      if (!fullname || !email || !password || !phoneNum || !location) {
         toast.error("All fields are required!");
         return;
       }
@@ -47,6 +48,7 @@ function RegisterForm() {
         email,
         password,
         phoneNum,
+        userLocation: location,
       });
 
       toast.success(response?.data?.message);
@@ -57,6 +59,7 @@ function RegisterForm() {
       setPassword("");
       setConfirmPassword("");
       setPhoneNum("");
+      setLocation("");
 
       return;
     } catch (error: any) {
@@ -101,6 +104,22 @@ function RegisterForm() {
               onChange={(e) => setEmail(e.target.value)}
               className="w-full pl-12 pr-4 py-3 rounded-xl text-[#144736] border-2 border-[#144736]/20 focus:outline-none transition-all"
               placeholder="your@email.com"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-sm font-semibold mb-2 text-[#144736]">
+            Location
+          </label>
+          <div className="relative">
+            <Globe className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 opacity-50 text-[#144736]" />
+            <input
+              type="text"
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+              className="w-full pl-12 pr-4 py-3 rounded-xl text-[#144736] border-2 border-[#144736]/20 focus:outline-none transition-all"
+              placeholder="Nepal, Kathmandu"
             />
           </div>
         </div>

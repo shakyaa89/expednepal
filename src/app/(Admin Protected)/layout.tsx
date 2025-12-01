@@ -48,7 +48,7 @@ export default async function AdminProtectedLayout({
             Bookings
           </Link>
           <Link
-            href="/users"
+            href="#"
             className="block px-3 py-2 rounded text-[#144736] hover:bg-[#f0f6f4]"
           >
             Users

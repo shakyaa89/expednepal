@@ -6,6 +6,7 @@ export const registerUser = async (
   email: string,
   password: string,
   phoneNum: string,
+  userLocation: string,
   role?: string
 ) => {
   const existingUser = await User.findOne({ email });
@@ -20,6 +21,7 @@ export const registerUser = async (
     email,
     password: hashedPassword,
     phoneNum,
+    userLocation,
     role: role || "user",
   });
 
@@ -48,6 +50,8 @@ export const loginUser = async (email: string, password: string) => {
   //     expiresIn: "1d",
   //   }
   // );
+
+  console.log(user);
 
   return { user };
 };

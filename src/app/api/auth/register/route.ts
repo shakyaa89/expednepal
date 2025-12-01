@@ -6,16 +6,23 @@ export async function POST(req: NextRequest) {
   await connectDB();
 
   try {
-    const { fullname, email, password, phoneNum } = await req.json();
+    const { fullname, email, password, phoneNum, userLocation } =
+      await req.json();
 
-    if (!fullname || !email || !password || !phoneNum) {
+    if (!fullname || !email || !password || !phoneNum || !userLocation) {
       return NextResponse.json(
-        { message: "Fullname, email and password are required" },
+        { message: "All fields are required" },
         { status: 400 }
       );
     }
 
-    const user = await registerUser(fullname, email, password, phoneNum);
+    const user = await registerUser(
+      fullname,
+      email,
+      password,
+      phoneNum,
+      userLocation
+    );
 
     return NextResponse.json({
       message: "User Registered Successfully",

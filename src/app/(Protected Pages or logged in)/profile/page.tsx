@@ -1,6 +1,6 @@
 "use client";
 
-import { User, Mail, Calendar, MapPin, Edit3 } from "lucide-react";
+import { User, Mail, Calendar, MapPin, Edit3, Phone } from "lucide-react";
 import { useSession } from "next-auth/react";
 
 export default function ProfilePage() {
@@ -9,11 +9,12 @@ export default function ProfilePage() {
     email: "john@example.com",
     joined: "January 2022",
     location: "Kathmandu, Nepal",
-    avatar:
-      "https://images.unsplash.com/photo-1502685104226-ee32379fefbe?w=800&q=80",
+    profilePic: "https://cdn.pfps.gg/pfps/3783-developer.png",
   };
 
   const { data: session } = useSession();
+
+  const useableUser = (session as any)?.user;
 
   return (
     <div className="min-h-screen bg-[#E7EDE9] pt-10 pb-20 px-4">
@@ -23,7 +24,7 @@ export default function ProfilePage() {
           <div className="flex flex-col md:flex-row items-center gap-8">
             <div className="relative w-40 h-40 rounded-full overflow-hidden shadow-lg">
               <img
-                src={user.avatar}
+                src={user.profilePic}
                 alt={user.name}
                 className="w-full h-full object-cover"
               />
@@ -34,7 +35,7 @@ export default function ProfilePage() {
                 className="text-4xl font-bold mb-4"
                 style={{ color: "#144736" }}
               >
-                {user.name}
+                {useableUser?.fullname}
               </h1>
 
               <div
@@ -42,13 +43,14 @@ export default function ProfilePage() {
                 style={{ color: "#144736" }}
               >
                 <p className="flex items-center gap-2 justify-center md:justify-start">
-                  <Mail className="w-5 h-5" /> {session?.user?.email}
+                  <Mail className="w-5 h-5" /> {useableUser?.email}
+                </p>
+
+                <p className="flex items-center gap-2 justify-center md:justify-start">
+                  <MapPin className="w-5 h-5" /> {useableUser?.userLocation}
                 </p>
                 <p className="flex items-center gap-2 justify-center md:justify-start">
-                  <Calendar className="w-5 h-5" /> Joined: {user.joined}
-                </p>
-                <p className="flex items-center gap-2 justify-center md:justify-start">
-                  <MapPin className="w-5 h-5" /> {user.location}
+                  <Phone className="w-5 h-5" /> {useableUser?.phoneNum}
                 </p>
               </div>
 
