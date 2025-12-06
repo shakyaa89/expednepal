@@ -1,0 +1,28 @@
+import connectDB from "@/lib/db";
+import Expedition from "@/models/expedition.model";
+import { NextRequest, NextResponse } from "next/server";
+
+export async function GET(
+  req: NextRequest,
+  context: { params: { id: string } }
+) {
+  await connectDB();
+
+  const { id } = await context.params;
+
+  try {
+    const expedition = await Expedition.findById(id);
+
+    if (!expedition) {
+      return NextResponse.json(
+        { success: false, message: "Expedition not found" },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({ data: expedition }, { status: 200 });
+  } catch (err) {
+    console.error("Error fetching expeditions:", err);
+    return NextResponse.json({ message: "Server error" }, { status: 500 });
+  }
+}

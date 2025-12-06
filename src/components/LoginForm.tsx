@@ -1,6 +1,5 @@
 "use client";
 
-import axios from "axios";
 import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";

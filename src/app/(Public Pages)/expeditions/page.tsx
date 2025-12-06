@@ -1,141 +1,50 @@
 "use client";
 
+import axios from "axios";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-const expeditions = [
-  {
-    id: 1,
-    title: "Everest Base Camp",
-    location: "Nepal",
-    duration: "10 Days",
-    difficulty: "Advanced",
-    budget: "high",
-    image:
-      "https://cdn.kimkim.com/files/a/content_articles/featured_photos/37786fcfb640790d93bf797034b871606f3f8768/big-b2f4246db6a80e1506d6e26943670b54.jpg",
-  },
-  {
-    id: 2,
-    title: "Annapurna Circuit",
-    location: "Nepal",
-    duration: "10 Days",
-    difficulty: "Intermediate",
-    budget: "medium",
-    image:
-      "https://www.intrepidtravel.com/adventures/wp-content/uploads/2018/05/Hiker-800.jpg",
-  },
-  {
-    id: 3,
-    title: "Langtang Valley",
-    location: "Nepal",
-    duration: "10 Days",
-    difficulty: "Beginner",
-    budget: "low",
-    image:
-      "https://nepalhikingadventure.com/wp-content/uploads/2019/07/Langtang_Lerung.jpg",
-  },
-  {
-    id: 4,
-    title: "Mardi Himal",
-    location: "Nepal",
-    duration: "10 Days",
-    difficulty: "Intermediate",
-    budget: "medium",
-    image:
-      "https://images.squarespace-cdn.com/content/v1/583243e64402433d874f1b16/2c6fc5f4-0b62-4a27-9967-517ca22c7132/shutterstock_1235207290.jpg",
-  },
-  {
-    id: 5,
-    title: "Gosaikunda Trek",
-    location: "Nepal",
-    duration: "10 Days",
-    difficulty: "Beginner",
-    budget: "low",
-    image:
-      "https://mosaicadventure.com/wp-content/uploads/2019/07/gosaikunda-trek-1024x592.jpg",
-  },
-  {
-    id: 6,
-    title: "Kanchenjunga Base Camp",
-    location: "Nepal",
-    duration: "10 Days",
-    difficulty: "Advanced",
-    budget: "high",
-    image:
-      "https://media.greenvalleynepaltreks.com/uploads/fullbanner/kanchenjunga-base-camp-trek.webp",
-  },
-  {
-    id: 7,
-    title: "Manaslu Circuit Trek",
-    location: "Nepal",
-    duration: "12 Days",
-    difficulty: "Advanced",
-    budget: "high",
-    image:
-      "https://www.adventurepeaks.com/site/assets/files/1430/manaslu_circuit_trek.jpg",
-  },
+export interface Itinerary {
+  day: number;
+  title: string;
+  description: string;
+}
 
-  {
-    id: 8,
-    title: "Upper Mustang Trek",
-    location: "Nepal",
-    duration: "14 Days",
-    difficulty: "Intermediate",
-    budget: "high",
-    image:
-      "https://www.nepalmountaintrekkers.com/wp-content/uploads/2021/03/upper-mustang-trek.jpg",
-  },
-
-  {
-    id: 9,
-    title: "Poon Hill Trek",
-    location: "Nepal",
-    duration: "5 Days",
-    difficulty: "Beginner",
-    budget: "low",
-    image:
-      "https://cdn.kimkim.com/files/a/content_articles/featured_photos/74dfce21abff80f14fd501956759a22cb0a4f87d/big-e0fba472b017e4dfc1cfda6e00d22ba8.jpg",
-  },
-
-  {
-    id: 10,
-    title: "Tilicho Lake Trek",
-    location: "Nepal",
-    duration: "10 Days",
-    difficulty: "Intermediate",
-    budget: "medium",
-    image:
-      "https://www.nepaltrekhub.com/wp-content/uploads/2020/12/tilicho-lake-trek.jpg",
-  },
-
-  {
-    id: 11,
-    title: "Rara Lake Trek",
-    location: "Nepal",
-    duration: "8 Days",
-    difficulty: "Beginner",
-    budget: "medium",
-    image:
-      "https://media.app.nepalguidetrekking.com/uploads/media/BlogImages/Rara-Lake-View.jpg",
-  },
-
-  {
-    id: 12,
-    title: "Makalu Base Camp Trek",
-    location: "Nepal",
-    duration: "16 Days",
-    difficulty: "Advanced",
-    budget: "high",
-    image:
-      "https://cdn.kimkim.com/files/a/content_articles/featured_photos/499bbc80ffd91eb0216d4a48c9bca9610aef20c9/big-9ea4c0d19a2f8566fe3b190af06bb823.jpg",
-  },
-];
+interface Expedition {
+  _id?: string;
+  title: string;
+  location: string;
+  duration: string;
+  difficulty: string;
+  budget: string;
+  price: string;
+  groupSize: string;
+  elevation: string;
+  images: string[];
+  description: string;
+  highlights: string[];
+  itinerary: Itinerary[];
+  included: string[];
+  notIncluded: string[];
+  createdAt?: Date;
+  updatedAt?: Date;
+}
 
 export default function Page() {
   const [open, setOpen] = useState(false);
 
   const [difficultyFilter, setDifficultyFilter] = useState("all");
   const [budgetFilter, setBudgetFilter] = useState("all");
+  const [expeditions, setExpeditions] = useState<Expedition[]>([]);
+
+  const fetchExpeditions = async () => {
+    try {
+      const response = await axios.get("/api/expeditions");
+      setExpeditions(response.data.data);
+    } catch (error) {
+      console.error("Error fetching expeditions:", error);
+    }
+  };
 
   const filteredExpeditions = expeditions.filter((exp) => {
     const difficultyCheck =
@@ -150,6 +59,12 @@ export default function Page() {
     setDifficultyFilter("all");
     setBudgetFilter("all");
   };
+
+  useEffect(() => {
+    fetchExpeditions();
+  }, []);
+
+  console.log(expeditions);
 
   return (
     <div className="flex flex-col max-sm:flex-col">
@@ -289,14 +204,14 @@ export default function Page() {
 
           <div className="flex-1 p-4 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-4">
             {filteredExpeditions.map((expedition) => (
-              <Link href={`/expeditionsdetails`}>
+              <Link href={`/expeditions/${expedition._id}`}>
                 <div
-                  key={expedition.id}
+                  key={expedition._id}
                   className="relative group rounded shadow-sm w-full aspect-square overflow-hidden"
                 >
                   <img
                     loading="lazy"
-                    src={expedition.image}
+                    src={expedition.images[0]}
                     alt={expedition.title}
                     className="absolute inset-0 w-full h-full object-cover"
                   />
