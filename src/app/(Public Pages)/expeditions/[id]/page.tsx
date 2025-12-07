@@ -13,6 +13,7 @@ import {
   Mountain,
 } from "lucide-react";
 import Link from "next/link";
+import ExpeditionDetailSkeleton from "@/components/ExpeditionDetailSkeleton";
 
 interface Itinerary {
   day: number;
@@ -59,7 +60,7 @@ export default function ExpeditionDetailPage() {
     fetchExpedition();
   }, [id]);
 
-  if (!expedition) return <p className="p-6">Loading expedition details...</p>;
+  if (!expedition) return <ExpeditionDetailSkeleton />;
 
   return (
     <div className="min-h-screen bg-[#E7EDE9]">
