@@ -1,34 +1,44 @@
-import React from "react";
+"use client";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import axios from "axios";
+
+interface Expedition {
+  _id: number;
+  title: string;
+  location: string;
+  duration: string;
+  difficulty: string;
+  price: string;
+  budget: "low" | "medium" | "high";
+  image: string;
+}
 
 export default function Page() {
+  const [recentExpeditions, setExpeditions] = useState<Expedition[]>([]);
+
   const stats = [
-    { id: 1, label: "Total Expeditions", value: 24 },
+    { id: 1, label: "Total Expeditions", value: recentExpeditions.length },
     { id: 2, label: "Total Bookings", value: 312 },
     { id: 3, label: "Revenue (USD)", value: "$42,800" },
     { id: 4, label: "Active Users", value: 128 },
   ];
 
-  const recentExpeditions = [
-    {
-      id: 1,
-      title: "Everest Base Camp",
-      duration: "10 Days",
-      difficulty: "Advanced",
-    },
-    {
-      id: 2,
-      title: "Annapurna Circuit",
-      duration: "10 Days",
-      difficulty: "Intermediate",
-    },
-    {
-      id: 3,
-      title: "Poon Hill Trek",
-      duration: "5 Days",
-      difficulty: "Beginner",
-    },
-  ];
+  async function fetchExpedition() {
+    try {
+      const response = await axios.get("/api/expeditions");
+
+      console.log(response?.data?.data);
+      const recent = response?.data?.data.slice(-3);
+      setExpeditions(recent);
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+  useEffect(() => {
+    fetchExpedition();
+  }, []);
 
   const recentBookings = [
     {
@@ -95,7 +105,7 @@ export default function Page() {
             <ul className="space-y-3">
               {recentExpeditions.map((exp) => (
                 <li
-                  key={exp.id}
+                  key={exp._id}
                   className="border border-[#e6e6e6] rounded p-3"
                 >
                   <div className="flex items-center justify-between">
@@ -106,7 +116,7 @@ export default function Page() {
                       </p>
                     </div>
                     <Link
-                      href={`/expeditionsdetails`}
+                      href={`/expeditions/${exp._id}`}
                       className="text-sm text-[#144736]"
                     >
                       View
@@ -177,15 +187,24 @@ export default function Page() {
             >
               Add Expedition
             </Link>
-            <button className="px-4 py-2 border border-[#144736] text-[#144736] rounded">
+            <Link
+              href="/expeditionslist"
+              className="px-4 py-2 border border-[#144736] text-[#144736] rounded"
+            >
               Manage Expeditions
-            </button>
-            <button className="px-4 py-2 border border-[#144736] text-[#144736] rounded">
+            </Link>
+            <Link
+              href="/"
+              className="px-4 py-2 border border-[#144736] text-[#144736] rounded"
+            >
               View Reports
-            </button>
-            <button className="px-4 py-2 border border-[#144736] text-[#144736] rounded">
+            </Link>
+            <Link
+              href="/"
+              className="px-4 py-2 border border-[#144736] text-[#144736] rounded"
+            >
               User Management
-            </button>
+            </Link>
           </div>
         </div>
       </div>

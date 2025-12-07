@@ -98,7 +98,7 @@ export default function ExpeditionDetailPage() {
               </span>
             </div>
             <h1 className="text-4xl max-sm:text-2xl font-bold mt-3">
-              Starts from {expedition.price}
+              Starts from ${expedition.price}
             </h1>
           </div>
         </div>
@@ -133,7 +133,7 @@ export default function ExpeditionDetailPage() {
           <div className="flex flex-col items-center p-4 border border-[#144736]/40 rounded">
             <DollarSign className="text-[#144736] mb-2" size={24} />
             <span className="text-sm text-gray-600">Price</span>
-            <span className="font-semibold text-lg">{expedition.price}</span>
+            <span className="font-semibold text-lg">${expedition.price}</span>
           </div>
           <div className="flex flex-col items-center p-4 border border-[#144736]/40 rounded">
             <Calendar className="text-[#144736] mb-2" size={24} />
@@ -271,7 +271,8 @@ export default function ExpeditionDetailPage() {
           <div className="max-sm:text-center">
             <p className="text-sm text-gray-600">Starting from</p>
             <p className="text-3xl font-bold text-[#144736]">
-              {expedition.price}
+              ${expedition.price} <br /> or Rs.{" "}
+              {parseInt(expedition.price) * 144}
             </p>
           </div>
           <button className="px-8 py-3 bg-[#144736] text-white font-semibold rounded hover:bg-[#144736]/90 transition-colors max-sm:w-full">

@@ -30,7 +30,7 @@ export default async function AdminProtectedLayout({
             Dashboard
           </Link>
           <Link
-            href="/manageexpeditions"
+            href="/expeditionslist"
             className="block px-3 py-2 rounded text-[#144736] hover:bg-[#f0f6f4]"
           >
             Expeditions

@@ -26,3 +26,24 @@ export async function GET(
     return NextResponse.json({ message: "Server error" }, { status: 500 });
   }
 }
+
+export async function DELETE(
+  req: NextRequest,
+  context: { params: { id: string } }
+) {
+  await connectDB();
+
+  const { id } = await context.params;
+
+  try {
+    await Expedition.deleteOne({ _id: id });
+
+    return NextResponse.json(
+      { message: "Successfully Deleted" },
+      { status: 200 }
+    );
+  } catch (err) {
+    console.error("Error deleting expedition!", err);
+    return NextResponse.json({ message: "Server error" }, { status: 500 });
+  }
+}

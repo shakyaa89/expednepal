@@ -4,6 +4,7 @@ import { useForm, useFieldArray, Controller } from "react-hook-form";
 import axios from "axios";
 import Link from "next/link";
 import { useState } from "react";
+import toast from "react-hot-toast";
 
 type Itinerary = {
   day: number;
@@ -103,7 +104,7 @@ export default function AddExpeditionPage() {
 
       await axios.post("/api/addexpedition", finalData);
 
-      alert("Expedition added!");
+      toast.success("Expedition added!");
       reset();
       setImagePreviews([]);
       console.log(finalData);
@@ -381,7 +382,7 @@ export default function AddExpeditionPage() {
           type="submit"
           className="px-5 py-2 bg-[#144736] text-white rounded font-medium"
         >
-          Add Expedition
+          {uploading ? "Uploading..." : "Add Expedition"}
         </button>
       </form>
     </div>
