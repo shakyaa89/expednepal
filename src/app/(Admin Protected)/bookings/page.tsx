@@ -33,7 +33,8 @@ export default function Page() {
       </div>
 
       <div className="bg-white rounded shadow-sm p-4">
-        <div className="overflow-x-auto">
+        {/* Desktop Table */}
+        <div className="overflow-x-auto hidden md:block">
           <table className="w-full text-left">
             <thead>
               <tr className="text-sm text-gray-600 border-b">
@@ -62,6 +63,42 @@ export default function Page() {
               ))}
             </tbody>
           </table>
+        </div>
+
+        {/* Mobile Cards */}
+        <div className="md:hidden space-y-4">
+          {bookings.map((b) => (
+            <div
+              key={b.id}
+              className="border rounded p-4 shadow-sm flex flex-col gap-2"
+            >
+              <div className="flex justify-between text-sm text-gray-500">
+                <span>Date:</span>
+                <span>{b.date}</span>
+              </div>
+              <div className="flex justify-between text-sm text-gray-500">
+                <span>Name:</span>
+                <span>{b.name}</span>
+              </div>
+              <div className="flex justify-between text-sm text-gray-500">
+                <span>Expedition:</span>
+                <span>{b.expedition}</span>
+              </div>
+              <div className="flex justify-between text-sm text-gray-500">
+                <span>Amount:</span>
+                <span>{b.amount}</span>
+              </div>
+              <div className="flex justify-between text-sm text-gray-500">
+                <span>Status:</span>
+                <span>{b.status}</span>
+              </div>
+              <div className="flex justify-end mt-2">
+                <button className="px-3 py-1 bg-[#144736] text-white rounded text-sm">
+                  Details
+                </button>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </div>

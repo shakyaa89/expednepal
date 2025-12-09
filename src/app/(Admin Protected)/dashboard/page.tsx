@@ -2,17 +2,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import axios from "axios";
-
-interface Expedition {
-  _id: number;
-  title: string;
-  location: string;
-  duration: string;
-  difficulty: string;
-  price: string;
-  budget: "low" | "medium" | "high";
-  image: string;
-}
+import { Expedition } from "@/interfaces/expedition";
 
 export default function Page() {
   const [recentExpeditions, setExpeditions] = useState<Expedition[]>([]);
@@ -28,7 +18,6 @@ export default function Page() {
     try {
       const response = await axios.get("/api/expeditions");
 
-      console.log(response?.data?.data);
       const recent = response?.data?.data.slice(-3);
       setExpeditions(recent);
     } catch (error) {
@@ -65,21 +54,23 @@ export default function Page() {
   ];
 
   return (
-    <div className="p-6">
+    <div className="p-4 sm:p-6">
       <div className="max-w-7xl mx-auto">
-        <div className="flex items-center justify-between mb-6">
-          <h1 className="text-3xl font-semibold">Admin Dashboard</h1>
-          <div className="flex items-center gap-3">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-3 sm:gap-0">
+          <h1 className="text-2xl sm:text-3xl font-semibold">
+            Admin Dashboard
+          </h1>
+          <div className="flex flex-wrap gap-3">
             <Link
               href="/"
-              className="px-4 py-2 border border-[#144736] text-[#144736] rounded font-medium bg-transparent"
+              className="px-3 sm:px-4 py-2 border border-[#144736] text-[#144736] rounded font-medium bg-transparent text-sm sm:text-base"
             >
               View Site
             </Link>
 
             <Link
               href="/addexpedition"
-              className="px-4 py-2 bg-[#144736] text-white rounded font-medium"
+              className="px-3 sm:px-4 py-2 bg-[#144736] text-white rounded font-medium text-sm sm:text-base"
             >
               Add Expedition
             </Link>
@@ -91,7 +82,7 @@ export default function Page() {
           {stats.map((s) => (
             <div key={s.id} className="bg-white rounded shadow-sm p-4">
               <p className="text-sm text-gray-500">{s.label}</p>
-              <p className="mt-2 text-2xl font-semibold text-[#144736]">
+              <p className="mt-2 text-xl sm:text-2xl font-semibold text-[#144736]">
                 {s.value}
               </p>
             </div>
@@ -108,7 +99,7 @@ export default function Page() {
                   key={exp._id}
                   className="border border-[#e6e6e6] rounded p-3"
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
                     <div>
                       <h3 className="font-semibold">{exp.title}</h3>
                       <p className="text-sm text-gray-600">
@@ -128,52 +119,50 @@ export default function Page() {
           </div>
 
           {/* Bookings table */}
-          <div className="lg:col-span-2 bg-white rounded shadow-sm p-4">
-            <div className="flex items-center justify-between mb-3">
+          <div className="lg:col-span-2 bg-white rounded shadow-sm p-4 overflow-x-auto">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-3 gap-2">
               <h2 className="text-lg font-semibold">Recent Bookings</h2>
               <div className="text-sm text-gray-500">Showing last 3</div>
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-left">
-                <thead>
-                  <tr className="text-sm text-gray-600 border-b">
-                    <th className="py-2">Name</th>
-                    <th className="py-2">Expedition</th>
-                    <th className="py-2">Amount</th>
-                    <th className="py-2">Status</th>
-                    <th className="py-2">Action</th>
+            <table className="w-full text-left text-sm sm:text-base min-w-[500px]">
+              <thead>
+                <tr className="text-gray-600 border-b">
+                  <th className="py-2">Name</th>
+                  <th className="py-2">Expedition</th>
+                  <th className="py-2">Amount</th>
+                  <th className="py-2">Status</th>
+                  <th className="py-2">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {recentBookings.map((b) => (
+                  <tr key={b.id} className="border-b last:border-b-0">
+                    <td className="py-2">{b.name}</td>
+                    <td className="py-2">{b.expedition}</td>
+                    <td className="py-2">{b.amount}</td>
+                    <td className="py-2">
+                      <span
+                        className={`px-2 py-1 rounded-full text-xs sm:text-sm ${
+                          b.status === "Confirmed"
+                            ? "bg-green-100 text-green-800"
+                            : b.status === "Pending"
+                            ? "bg-yellow-100 text-yellow-800"
+                            : "bg-red-100 text-red-800"
+                        }`}
+                      >
+                        {b.status}
+                      </span>
+                    </td>
+                    <td className="py-2">
+                      <button className="px-3 py-1 bg-[#144736] text-white rounded text-xs sm:text-sm">
+                        Details
+                      </button>
+                    </td>
                   </tr>
-                </thead>
-                <tbody>
-                  {recentBookings.map((b) => (
-                    <tr key={b.id} className="text-sm border-b last:border-b-0">
-                      <td className="py-3">{b.name}</td>
-                      <td className="py-3">{b.expedition}</td>
-                      <td className="py-3">{b.amount}</td>
-                      <td className="py-3">
-                        <span
-                          className={`px-2 py-1 rounded-full text-xs ${
-                            b.status === "Confirmed"
-                              ? "bg-green-100 text-green-800"
-                              : b.status === "Pending"
-                              ? "bg-yellow-100 text-yellow-800"
-                              : "bg-red-100 text-red-800"
-                          }`}
-                        >
-                          {b.status}
-                        </span>
-                      </td>
-                      <td className="py-3">
-                        <button className="px-3 py-1 bg-[#144736] text-white rounded text-sm">
-                          Details
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
 
@@ -183,25 +172,25 @@ export default function Page() {
           <div className="flex flex-wrap gap-3">
             <Link
               href="/addexpedition"
-              className="px-4 py-2 bg-[#144736] text-white rounded"
+              className="px-3 sm:px-4 py-2 bg-[#144736] text-white rounded text-sm sm:text-base"
             >
               Add Expedition
             </Link>
             <Link
               href="/expeditionslist"
-              className="px-4 py-2 border border-[#144736] text-[#144736] rounded"
+              className="px-3 sm:px-4 py-2 border border-[#144736] text-[#144736] rounded text-sm sm:text-base"
             >
               Manage Expeditions
             </Link>
             <Link
               href="/"
-              className="px-4 py-2 border border-[#144736] text-[#144736] rounded"
+              className="px-3 sm:px-4 py-2 border border-[#144736] text-[#144736] rounded text-sm sm:text-base"
             >
               View Reports
             </Link>
             <Link
               href="/"
-              className="px-4 py-2 border border-[#144736] text-[#144736] rounded"
+              className="px-3 sm:px-4 py-2 border border-[#144736] text-[#144736] rounded text-sm sm:text-base"
             >
               User Management
             </Link>

@@ -6,13 +6,13 @@ import Link from "next/link";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
-type Itinerary = {
+interface Itinerary {
   day: number;
   title: string;
   description: string;
-};
+}
 
-type FormValues = {
+interface FormValues {
   title: string;
   location: string;
   duration: string;
@@ -28,7 +28,7 @@ type FormValues = {
   itinerary: Itinerary[];
   included: { value: string }[];
   notIncluded: { value: string }[];
-};
+}
 
 export default function AddExpeditionPage() {
   const { register, control, handleSubmit, reset } = useForm<FormValues>({
@@ -256,11 +256,11 @@ export default function AddExpeditionPage() {
 
         {/* Highlights */}
         <div>
-          <label>Highlights</label>
+          <label className="pr-5">Highlights</label>
           {highlightsArray.fields.map((field, index) => (
             <div key={field.id} className="flex gap-2 mb-2">
               <input
-                {...register(`highlights.${index}.value` as const)}
+                {...register(`highlights.${index}.value`)}
                 className="flex-1 border p-2 rounded"
                 placeholder="Highlight"
               />
@@ -284,25 +284,25 @@ export default function AddExpeditionPage() {
 
         {/* Itinerary */}
         <div>
-          <label>Itinerary</label>
+          <label className="pr-5">Itinerary</label>
           {itineraryArray.fields.map((field, index) => (
             <div key={field.id} className="mb-2 border p-2 rounded space-y-1">
               <input
                 type="number"
-                {...register(`itinerary.${index}.day` as const)}
+                {...register(`itinerary.${index}.day`)}
                 placeholder="Day"
                 className="w-full border p-2 rounded"
               />
               <input
-                {...register(`itinerary.${index}.title` as const)}
+                {...register(`itinerary.${index}.title`)}
                 placeholder="Title"
                 className="w-full border p-2 rounded"
               />
               <textarea
-                {...register(`itinerary.${index}.description` as const)}
+                {...register(`itinerary.${index}.description`)}
                 placeholder="Description"
                 rows={2}
-                className="w-full border p-2 rounded"
+                className="w-full border p-2 rounded resize-none min-h-0"
               />
               <button
                 type="button"
@@ -326,11 +326,11 @@ export default function AddExpeditionPage() {
 
         {/* Included */}
         <div>
-          <label>Included</label>
+          <label className="pr-5">Included</label>
           {includedArray.fields.map((field, index) => (
             <div key={field.id} className="flex gap-2 mb-2">
               <input
-                {...register(`included.${index}.value` as const)}
+                {...register(`included.${index}.value`)}
                 className="flex-1 border p-2 rounded"
               />
               <button
@@ -353,11 +353,11 @@ export default function AddExpeditionPage() {
 
         {/* Not Included */}
         <div>
-          <label>Not Included</label>
+          <label className="pr-5">Not Included</label>
           {notIncludedArray.fields.map((field, index) => (
             <div key={field.id} className="flex gap-2 mb-2">
               <input
-                {...register(`notIncluded.${index}.value` as const)}
+                {...register(`notIncluded.${index}.value`)}
                 className="flex-1 border p-2 rounded"
               />
               <button
@@ -380,7 +380,8 @@ export default function AddExpeditionPage() {
 
         <button
           type="submit"
-          className="px-5 py-2 bg-[#144736] text-white rounded font-medium"
+          disabled={uploading}
+          className="px-5 py-2 bg-[#144736] text-white rounded font-medium disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none"
         >
           {uploading ? "Uploading..." : "Add Expedition"}
         </button>

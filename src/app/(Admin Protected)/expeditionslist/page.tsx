@@ -35,6 +35,7 @@ export default function Page() {
       const response = await axios.delete(`/api/expeditions/${id}`);
 
       toast.success(response?.data?.message);
+      fetchExpedition();
     } catch (error) {
       console.log(error);
     }

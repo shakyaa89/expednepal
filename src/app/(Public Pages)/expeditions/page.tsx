@@ -1,34 +1,10 @@
 "use client";
 
+import { Expedition } from "@/interfaces/expedition";
 import axios from "axios";
+import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-
-export interface Itinerary {
-  day: number;
-  title: string;
-  description: string;
-}
-
-interface Expedition {
-  _id?: string;
-  title: string;
-  location: string;
-  duration: string;
-  difficulty: string;
-  budget: string;
-  price: string;
-  groupSize: string;
-  elevation: string;
-  images: string[];
-  description: string;
-  highlights: string[];
-  itinerary: Itinerary[];
-  included: string[];
-  notIncluded: string[];
-  createdAt?: Date;
-  updatedAt?: Date;
-}
 
 export default function Page() {
   const [open, setOpen] = useState(false);
@@ -36,13 +12,17 @@ export default function Page() {
   const [difficultyFilter, setDifficultyFilter] = useState("all");
   const [budgetFilter, setBudgetFilter] = useState("all");
   const [expeditions, setExpeditions] = useState<Expedition[]>([]);
+  const [loading, setLoading] = useState(true);
 
   const fetchExpeditions = async () => {
+    setLoading(true);
     try {
       const response = await axios.get("/api/expeditions");
       setExpeditions(response.data.data);
     } catch (error) {
       console.error("Error fetching expeditions:", error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -201,6 +181,12 @@ export default function Page() {
         {/* Expeditions Grid */}
         <div className="w-full flex flex-col">
           <h1 className="text-4xl text-bold p-4 flex">Expeditions</h1>
+
+          {loading && (
+            <div className="w-full flex justify-center items-center mt-20">
+              <Loader2 className="animate-spin" size={50} color="#144736" />
+            </div>
+          )}
 
           <div className="flex-1 p-4 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-4">
             {filteredExpeditions.map((expedition) => (

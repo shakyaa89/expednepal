@@ -14,30 +14,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import ExpeditionDetailSkeleton from "@/components/ExpeditionDetailSkeleton";
-
-interface Itinerary {
-  day: number;
-  title: string;
-  description: string;
-}
-
-interface Expedition {
-  _id: string;
-  title: string;
-  location: string;
-  duration: string;
-  difficulty: string;
-  budget: string;
-  price: string;
-  groupSize: string;
-  elevation: string;
-  images: string[];
-  description: string;
-  highlights: string[];
-  itinerary: Itinerary[];
-  included: string[];
-  notIncluded: string[];
-}
+import { Expedition } from "@/interfaces/expedition";
 
 export default function ExpeditionDetailPage() {
   const { id } = useParams();
@@ -275,9 +252,12 @@ export default function ExpeditionDetailPage() {
               {parseInt(expedition.price) * 144}
             </p>
           </div>
-          <button className="px-8 py-3 bg-[#144736] text-white font-semibold rounded hover:bg-[#144736]/90 transition-colors max-sm:w-full">
+          <Link
+            href={`/book/${expedition._id}`}
+            className="px-8 py-3 bg-[#144736] text-white font-semibold rounded hover:bg-[#144736]/90 transition-colors max-sm:w-full"
+          >
             Book This Expedition
-          </button>
+          </Link>
         </div>
       </div>
     </div>

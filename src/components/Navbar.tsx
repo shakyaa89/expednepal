@@ -169,6 +169,15 @@ export default function Navbar() {
                 >
                   <LogOutIcon className="w-5 h-5" /> Logout
                 </button>
+                {user?.role === "admin" && (
+                  <Link
+                    href="/dashboard"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full flex items-center justify-center gap-2 py-3 rounded-full border-2 border-white text-white hover:bg-white hover:text-[#144736] transition-colors font-semibold"
+                  >
+                    Admin Dashboard
+                  </Link>
+                )}
               </>
             ) : (
               <Link
@@ -180,9 +189,6 @@ export default function Navbar() {
                 <span>Account</span>
               </Link>
             )}
-            <button className="w-full py-3 rounded-full border-2 border-white text-white hover:bg-white hover:text-opacity-100 transition-all font-semibold">
-              Book Now
-            </button>
           </div>
         </div>
       </div>

@@ -2,6 +2,7 @@
 
 import { User, Mail, Calendar, MapPin, Edit3, Phone } from "lucide-react";
 import { useSession } from "next-auth/react";
+import Link from "next/link";
 
 export default function ProfilePage() {
   const user = {
@@ -54,12 +55,14 @@ export default function ProfilePage() {
                 </p>
               </div>
 
-              <button className="mt-6 px-8 py-3 bg-[#144736] text-white rounded-full font-semibold hover:opacity-90 transition">
-                <span className="flex items-center justify-center gap-2">
-                  <Edit3 className="w-5 h-5" />
+              <div className="mt-8">
+                <Link
+                  href="/profile/edit"
+                  className=" px-8 py-3 bg-[#144736] text-white rounded-full font-semibold hover:opacity-90 transition"
+                >
                   Edit Profile
-                </span>
-              </button>
+                </Link>
+              </div>
             </div>
           </div>
         </div>

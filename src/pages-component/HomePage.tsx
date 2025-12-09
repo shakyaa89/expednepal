@@ -1,38 +1,59 @@
 "use client";
 
+import { Expedition } from "@/interfaces/expedition";
+import axios from "axios";
 import { Compass, Calendar, Users, ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
 export default function HomePage() {
-  const expeditions = [
-    {
-      id: 1,
-      title: "Annapurna Circuit",
-      location: "Nepal",
-      duration: "10 Days",
-      difficulty: "Intermediate",
-      image:
-        "https://www.intrepidtravel.com/adventures/wp-content/uploads/2018/05/Hiker-800.jpg",
-    },
-    {
-      id: 2,
-      title: "Langtang Valley Adventure",
-      location: "Nepal",
-      duration: "10 Days",
-      difficulty: "Moderate",
-      image:
-        "https://nepalhikingadventure.com/wp-content/uploads/2019/07/Langtang_Lerung.jpg",
-    },
-    {
-      id: 3,
-      title: "Everest Base Camp",
-      location: "Nepal",
-      duration: "10 Days",
-      difficulty: "Advanced",
-      image:
-        "https://cdn.kimkim.com/files/a/content_articles/featured_photos/37786fcfb640790d93bf797034b871606f3f8768/big-b2f4246db6a80e1506d6e26943670b54.jpg",
-    },
-  ];
+  const [expeditions, setExpeditions] = useState<Expedition[]>([]);
+
+  async function fetchExpedition() {
+    try {
+      const response = await axios.get("/api/expeditions");
+
+      console.log(response?.data?.data);
+      const recent = response?.data?.data.slice(-3);
+      setExpeditions(recent);
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+  useEffect(() => {
+    fetchExpedition();
+  }, []);
+
+  // const expeditions = [
+  //   {
+  //     id: 1,
+  //     title: "Annapurna Circuit",
+  //     location: "Nepal",
+  //     duration: "10 Days",
+  //     difficulty: "Intermediate",
+  //     image:
+  //       "https://www.intrepidtravel.com/adventures/wp-content/uploads/2018/05/Hiker-800.jpg",
+  //   },
+  //   {
+  //     id: 2,
+  //     title: "Langtang Valley Adventure",
+  //     location: "Nepal",
+  //     duration: "10 Days",
+  //     difficulty: "Moderate",
+  //     image:
+  //       "https://nepalhikingadventure.com/wp-content/uploads/2019/07/Langtang_Lerung.jpg",
+  //   },
+  //   {
+  //     id: 3,
+  //     title: "Everest Base Camp",
+  //     location: "Nepal",
+  //     duration: "10 Days",
+  //     difficulty: "Advanced",
+  //     image:
+  //       "https://cdn.kimkim.com/files/a/content_articles/featured_photos/37786fcfb640790d93bf797034b871606f3f8768/big-b2f4246db6a80e1506d6e26943670b54.jpg",
+  //   },
+  // ];
 
   return (
     <div className="min-h-screen bg-[#E7EDE9]">
@@ -142,7 +163,7 @@ export default function HomePage() {
             >
               <div className="group relative h-full overflow-hidden ">
                 <img
-                  src={expedition.image}
+                  src={expedition.images[0]}
                   alt={expedition.title}
                   className="w-full h-full object-cover hover:scale-110 transition-transform duration-500"
                 />
