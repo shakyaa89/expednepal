@@ -6,7 +6,11 @@ export async function GET() {
   await connectDB();
 
   try {
-    const bookings = await Booking.find().sort({ createdAt: -1 });
+    const bookings = await Booking.find()
+      .populate("expedition")
+      .populate("user")
+      .sort({ _id: -1 });
+
     return NextResponse.json({ data: bookings }, { status: 200 });
   } catch (err) {
     console.error("Error fetching expeditions:", err);

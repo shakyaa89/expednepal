@@ -23,3 +23,32 @@ export interface Expedition {
   createdAt?: Date;
   updatedAt?: Date;
 }
+
+export interface User {
+  fullname: string;
+  email: string;
+  password: string;
+  phoneNum: string;
+  userLocation: string;
+  role: string;
+}
+
+export interface Booking {
+  _id: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  expeditionTitle: string;
+  numOfPeople: number;
+  startDate: string;
+  experienceLevel: string;
+  specialRequests: string;
+  emergencyContactName: string;
+  emergencyContactNumber: string;
+  dietaryRestrictions: string;
+  medicalConditions: string;
+  createdAt: string;
+  expedition: Expedition;
+  user: User;
+  status: string;
+}

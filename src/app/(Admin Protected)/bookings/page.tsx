@@ -1,30 +1,62 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+import { Edit, Check, X, Clock } from "lucide-react";
+import { Booking } from "@/interfaces/expedition";
+import toast from "react-hot-toast";
+
 export default function Page() {
-  const bookings = [
-    {
-      id: 1,
-      name: "Shakyaa",
-      expedition: "Everest Base Camp",
-      amount: "$1200",
-      status: "Confirmed",
-      date: "2025-11-20",
-    },
-    {
-      id: 2,
-      name: "Maharjan",
-      expedition: "Annapurna Circuit",
-      amount: "$900",
-      status: "Pending",
-      date: "2025-11-22",
-    },
-    {
-      id: 3,
-      name: "Bajracharya",
-      expedition: "Poon Hill Trek",
-      amount: "$250",
-      status: "Cancelled",
-      date: "2025-11-23",
-    },
-  ];
+  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchBookings = async () => {
+    try {
+      setLoading(true);
+      const res = await axios.get("/api/bookings");
+      setBookings(res.data?.data || []);
+    } catch (err) {
+      console.error(err);
+      setError("Failed to load bookings");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchBookings();
+  }, []);
+
+  const handleApprove = async (id: string) => {
+    try {
+      const response = await axios.put(`/api/bookings/${id}/approve`);
+      toast.success(response?.data?.message);
+      fetchBookings();
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleDecline = async (id: string) => {
+    try {
+      const response = await axios.put(`/api/bookings/${id}/decline`);
+      toast.success(response?.data?.message);
+      fetchBookings();
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handlePending = async (id: string) => {
+    try {
+      const response = await axios.put(`/api/bookings/${id}/pending`);
+      toast.success(response?.data?.message);
+      fetchBookings();
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
   return (
     <div>
@@ -33,73 +65,165 @@ export default function Page() {
       </div>
 
       <div className="bg-white rounded shadow-sm p-4">
-        {/* Desktop Table */}
-        <div className="overflow-x-auto hidden md:block">
-          <table className="w-full text-left">
-            <thead>
-              <tr className="text-sm text-gray-600 border-b">
-                <th className="py-2">Date</th>
-                <th className="py-2">Name</th>
-                <th className="py-2">Expedition</th>
-                <th className="py-2">Amount</th>
-                <th className="py-2">Status</th>
-                <th className="py-2">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {bookings.map((b) => (
-                <tr key={b.id} className="border-b last:border-b-0 text-sm">
-                  <td className="py-3">{b.date}</td>
-                  <td className="py-3">{b.name}</td>
-                  <td className="py-3">{b.expedition}</td>
-                  <td className="py-3">{b.amount}</td>
-                  <td className="py-3">{b.status}</td>
-                  <td className="py-3">
-                    <button className="px-3 py-1 bg-[#144736] text-white rounded text-sm">
-                      Details
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Mobile Cards */}
-        <div className="md:hidden space-y-4">
-          {bookings.map((b) => (
-            <div
-              key={b.id}
-              className="border rounded p-4 shadow-sm flex flex-col gap-2"
-            >
-              <div className="flex justify-between text-sm text-gray-500">
-                <span>Date:</span>
-                <span>{b.date}</span>
-              </div>
-              <div className="flex justify-between text-sm text-gray-500">
-                <span>Name:</span>
-                <span>{b.name}</span>
-              </div>
-              <div className="flex justify-between text-sm text-gray-500">
-                <span>Expedition:</span>
-                <span>{b.expedition}</span>
-              </div>
-              <div className="flex justify-between text-sm text-gray-500">
-                <span>Amount:</span>
-                <span>{b.amount}</span>
-              </div>
-              <div className="flex justify-between text-sm text-gray-500">
-                <span>Status:</span>
-                <span>{b.status}</span>
-              </div>
-              <div className="flex justify-end mt-2">
-                <button className="px-3 py-1 bg-[#144736] text-white rounded text-sm">
-                  Details
-                </button>
-              </div>
+        {loading ? (
+          <div className="py-12 text-center text-gray-500">Loading...</div>
+        ) : error ? (
+          <div className="py-12 text-center text-red-500">{error}</div>
+        ) : bookings.length === 0 ? (
+          <div className="py-12 text-center text-gray-500">
+            No bookings found
+          </div>
+        ) : (
+          <>
+            {/* Desktop Table */}
+            <div className="overflow-x-auto hidden md:block">
+              <table className="w-full text-center">
+                <thead>
+                  <tr className="text-sm text-gray-600 border-b">
+                    <th className="py-2">Date</th>
+                    <th className="py-2">Name</th>
+                    <th className="py-2">Expedition</th>
+                    <th className="py-2">People</th>
+                    <th className="py-2">Contact</th>
+                    <th className="py-2">Status</th>
+                    <th className="py-2">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {bookings.map((b) => (
+                    <tr
+                      key={b._id}
+                      className="border-b last:border-b-0 text-sm"
+                    >
+                      <td className="py-3 text-center">{b.startDate || "-"}</td>
+                      <td className="py-3 text-center">
+                        {b.user?.fullname || b.email || "-"}
+                      </td>
+                      <td className="py-3 text-center">
+                        {b.expedition?.title || "-"}
+                      </td>
+                      <td className="py-3 text-center">
+                        {b.numOfPeople ?? "-"}
+                      </td>
+                      <td className="py-3 text-center">
+                        {b.user?.phoneNum || b.email || "-"}
+                      </td>
+                      <td className="py-3 text-center capitalize">
+                        {(b.status || "pending").toString()}
+                      </td>
+                      <td className="py-3 text-center">
+                        <div className="inline-flex items-center gap-2">
+                          <button
+                            title="Edit"
+                            className="p-2 rounded-md text-[#144736] hover:bg-gray-100"
+                          >
+                            <Edit size={16} />
+                          </button>
+                          {b.status !== "approved" && (
+                            <button
+                              title="Approve"
+                              onClick={() => handleApprove(b?._id)}
+                              className="p-2 rounded-md bg-green-600 text-white hover:bg-green-700"
+                            >
+                              <Check size={16} />
+                            </button>
+                          )}
+                          {b.status !== "declined" && (
+                            <button
+                              title="Decline"
+                              onClick={() => handleDecline(b?._id)}
+                              className="p-2 rounded-md bg-red-600 text-white hover:bg-red-700"
+                            >
+                              <X size={16} />
+                            </button>
+                          )}
+                          {b.status !== "pending" && (
+                            <button
+                              title="Pending"
+                              onClick={() => handlePending(b?._id)}
+                              className="p-2 rounded-md bg-red-600 text-white hover:bg-red-700"
+                            >
+                              <Clock size={16} />
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          ))}
-        </div>
+
+            {/* Mobile Cards */}
+            <div className="md:hidden space-y-4">
+              {bookings.map((b) => (
+                <div
+                  key={b._id}
+                  className="border rounded p-4 shadow-sm flex flex-col gap-2"
+                >
+                  <div className="flex justify-between text-sm text-gray-500">
+                    <span>Date:</span>
+                    <span className="text-center">{b.startDate || "-"}</span>
+                  </div>
+                  <div className="flex justify-between text-sm text-gray-500">
+                    <span>Name:</span>
+                    <span className="text-center">
+                      {b.fullName || b.email || "-"}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-sm text-gray-500">
+                    <span>Expedition:</span>
+                    <span className="text-center">
+                      {b.expeditionTitle || "-"}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-sm text-gray-500">
+                    <span>People:</span>
+                    <span className="text-center">{b.numOfPeople ?? "-"}</span>
+                  </div>
+                  <div className="flex justify-between text-sm text-gray-500">
+                    <span>Contact:</span>
+                    <span className="text-center">
+                      {b.phone || b.email || "-"}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-sm text-gray-500">
+                    <span>Status:</span>
+                    <span className="text-center">{b.status || "Pending"}</span>
+                  </div>
+                  <div className="flex justify-end mt-2">
+                    <div className="inline-flex items-center gap-2">
+                      <button
+                        title="Edit"
+                        className="p-2 rounded-md text-[#144736] hover:bg-gray-100"
+                      >
+                        <Edit size={16} />
+                      </button>
+                      <button
+                        title="Confirm"
+                        className="p-2 rounded-md bg-green-600 text-white hover:bg-green-700"
+                      >
+                        <Check size={16} />
+                      </button>
+                      <button
+                        title="Reject"
+                        className="p-2 rounded-md bg-red-600 text-white hover:bg-red-700"
+                      >
+                        <X size={16} />
+                      </button>
+                      <span
+                        title="Pending"
+                        className="p-2 rounded-md text-gray-600"
+                      >
+                        <Clock size={16} />
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

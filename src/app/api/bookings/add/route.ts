@@ -48,6 +48,7 @@ export async function POST(req: NextRequest) {
       medicalConditions,
       expedition,
       user,
+      status: "pending",
     };
 
     console.log(bookingData);
