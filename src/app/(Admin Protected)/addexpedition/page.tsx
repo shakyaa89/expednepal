@@ -102,7 +102,7 @@ export default function AddExpeditionPage() {
         images: imageUrls,
       };
 
-      await axios.post("/api/addexpedition", finalData);
+      await axios.post("/api/expeditions/add", finalData);
 
       toast.success("Expedition added!");
       reset();

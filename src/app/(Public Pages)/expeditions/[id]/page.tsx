@@ -15,12 +15,17 @@ import {
 import Link from "next/link";
 import ExpeditionDetailSkeleton from "@/components/ExpeditionDetailSkeleton";
 import { Expedition } from "@/interfaces/expedition";
+import { useSession } from "next-auth/react";
 
 export default function ExpeditionDetailPage() {
   const { id } = useParams();
   const [expedition, setExpedition] = useState<Expedition | null>(null);
   const [selectedImage, setSelectedImage] = useState(0);
   const [activeTab, setActiveTab] = useState("overview");
+
+  const { data: session } = useSession();
+
+  const user = (session as any)?.user;
 
   useEffect(() => {
     if (!id) return;
@@ -248,16 +253,17 @@ export default function ExpeditionDetailPage() {
           <div className="max-sm:text-center">
             <p className="text-sm text-gray-600">Starting from</p>
             <p className="text-3xl font-bold text-[#144736]">
-              ${expedition.price} <br /> or Rs.{" "}
-              {parseInt(expedition.price) * 144}
+              ${expedition.price}
             </p>
           </div>
-          <Link
-            href={`/book/${expedition._id}`}
-            className="px-8 py-3 bg-[#144736] text-white font-semibold rounded hover:bg-[#144736]/90 transition-colors max-sm:w-full"
-          >
-            Book This Expedition
-          </Link>
+          {user && user?.role !== "admin" && (
+            <Link
+              href={`/book/${expedition._id}`}
+              className="px-8 py-3 bg-[#144736] text-white font-semibold rounded hover:bg-[#144736]/90 transition-colors max-sm:w-full"
+            >
+              Book This Expedition
+            </Link>
+          )}
         </div>
       </div>
     </div>

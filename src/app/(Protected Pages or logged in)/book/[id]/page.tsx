@@ -3,7 +3,7 @@
 import { Expedition } from "@/interfaces/expedition";
 import axios from "axios";
 import { Loader2 } from "lucide-react";
-import { set } from "mongoose";
+import { useSession } from "next-auth/react";
 import { useParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import toast from "react-hot-toast";
@@ -13,7 +13,10 @@ function Page() {
   const [expedition, setExpedition] = useState<Expedition | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Fetch Expedition
+  const { data: session } = useSession();
+
+  const user = (session as any)?.user;
+
   useEffect(() => {
     const fetchExpedition = async () => {
       if (!id) return;
@@ -30,13 +33,13 @@ function Page() {
     fetchExpedition();
   }, [id]);
 
-  const [numberOfPeople, setNumberOfPeople] = useState(1);
-  const [preferredDate, setPreferredDate] = useState("");
+  const [numOfPeople, setNumOfPeople] = useState(1);
+  const [startDate, setStartDate] = useState("");
   const [experienceLevel, setExperienceLevel] = useState("Beginner");
   const [specialRequests, setSpecialRequests] = useState("");
 
   const [emergencyContactName, setEmergencyContactName] = useState("");
-  const [emergencyContactPhone, setEmergencyContactPhone] = useState("");
+  const [emergencyContactNumber, setEmergencyContactNumber] = useState("");
 
   const [dietaryRestrictions, setDietaryRestrictions] = useState("");
   const [medicalConditions, setMedicalConditions] = useState("");
@@ -44,15 +47,16 @@ function Page() {
   const [agreeToTerms, setAgreeToTerms] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
 
   // Submit Handler
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (
-      !preferredDate ||
+      !startDate ||
       !emergencyContactName ||
-      !emergencyContactPhone ||
+      !emergencyContactNumber ||
       !agreeToTerms
     ) {
       toast.error("Please fill all required fields.");
@@ -60,14 +64,14 @@ function Page() {
     }
 
     const payload = {
-      expeditionId: id,
-      expeditionTitle: expedition?.title,
-      numberOfPeople,
-      preferredDate,
+      expedition: expedition?._id,
+      user: user?.id,
+      numOfPeople,
+      startDate,
       experienceLevel,
       specialRequests,
       emergencyContactName,
-      emergencyContactPhone,
+      emergencyContactNumber,
       dietaryRestrictions,
       medicalConditions,
       agreeToTerms,
@@ -75,16 +79,20 @@ function Page() {
 
     try {
       setSubmitting(true);
-      await axios.post("/api/bookexpedition", payload);
-      toast.success("Booking request submitted successfully!");
+
+      const response = await axios.post("/api/bookings/add", payload);
+
+      // show themed modal and toast
+      setShowSuccessModal(true);
+      toast.success(response?.data?.message || "Booking submitted");
 
       // Reset fields
-      setNumberOfPeople(1);
-      setPreferredDate("");
+      setNumOfPeople(1);
+      setStartDate("");
       setExperienceLevel("Beginner");
       setSpecialRequests("");
       setEmergencyContactName("");
-      setEmergencyContactPhone("");
+      setEmergencyContactNumber("");
       setDietaryRestrictions("");
       setMedicalConditions("");
       setAgreeToTerms(false);
@@ -98,6 +106,32 @@ function Page() {
 
   return (
     <div className="min-h-screen bg-gray-50 py-8 px-4">
+      {showSuccessModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          <div
+            className="absolute inset-0 bg-black/50"
+            onClick={() => setShowSuccessModal(false)}
+          />
+
+          <div className="relative bg-white rounded-lg shadow-lg w-11/12 max-w-md p-6">
+            <h2 className="text-2xl font-bold text-[#144736] mb-2">
+              Thank you for booking!
+            </h2>
+            <p className="text-gray-700 mb-4">
+              We will contact you for more details shortly.
+            </p>
+
+            <div className="flex justify-end">
+              <button
+                onClick={() => setShowSuccessModal(false)}
+                className="px-4 py-2 bg-[#144736] text-white rounded-md hover:brightness-105"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       <div className="max-w-3xl mx-auto">
         {/* Expedition Details */}
         {expedition && (
@@ -158,10 +192,8 @@ function Page() {
                     <input
                       type="number"
                       min={1}
-                      value={numberOfPeople}
-                      onChange={(e) =>
-                        setNumberOfPeople(Number(e.target.value))
-                      }
+                      value={numOfPeople}
+                      onChange={(e) => setNumOfPeople(Number(e.target.value))}
                       className="w-full border border-gray-300 p-3 rounded-md"
                     />
                   </div>
@@ -172,8 +204,8 @@ function Page() {
                     </label>
                     <input
                       type="date"
-                      value={preferredDate}
-                      onChange={(e) => setPreferredDate(e.target.value)}
+                      value={startDate}
+                      onChange={(e) => setStartDate(e.target.value)}
                       className="w-full border border-gray-300 p-3 rounded-md"
                     />
                   </div>
@@ -198,6 +230,7 @@ function Page() {
                     value={specialRequests}
                     onChange={(e) => setSpecialRequests(e.target.value)}
                     className="w-full border border-gray-300 p-3 rounded-md"
+                    placeholder="Any special requirements or questions you have..."
                     rows={4}
                   />
                 </div>
@@ -216,6 +249,7 @@ function Page() {
                   <input
                     value={emergencyContactName}
                     onChange={(e) => setEmergencyContactName(e.target.value)}
+                    placeholder="Shakyaa Shashwat"
                     className="w-full border border-gray-300 p-3 rounded-md"
                   />
                 </div>
@@ -223,9 +257,10 @@ function Page() {
                 <div>
                   <label className="block text-sm mb-1">Contact Phone *</label>
                   <input
-                    value={emergencyContactPhone}
-                    onChange={(e) => setEmergencyContactPhone(e.target.value)}
+                    value={emergencyContactNumber}
+                    onChange={(e) => setEmergencyContactNumber(e.target.value)}
                     className="w-full border border-gray-300 p-3 rounded-md"
+                    placeholder="9841231231"
                   />
                 </div>
               </div>
@@ -244,6 +279,7 @@ function Page() {
                   onChange={(e) => setDietaryRestrictions(e.target.value)}
                   rows={2}
                   className="w-full border border-gray-300 p-3 rounded-md"
+                  placeholder="Vegetarian, gluten-free, nut allergy, etc."
                 />
               </div>
 
@@ -254,7 +290,12 @@ function Page() {
                   onChange={(e) => setMedicalConditions(e.target.value)}
                   rows={2}
                   className="w-full border border-gray-300 p-3 rounded-md"
+                  placeholder="Any medical conditions we should be aware of..."
                 />
+                <p className="text-xs text-gray-500 mt-1">
+                  This information is confidential and helps us ensure your
+                  safety.
+                </p>
               </div>
             </div>
 
