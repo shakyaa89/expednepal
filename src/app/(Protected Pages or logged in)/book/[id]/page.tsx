@@ -316,7 +316,7 @@ function Page() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full px-6 py-3 bg-[#144736] text-white rounded-md"
+                className="w-full px-6 py-3 bg-[#144736] text-white rounded-md disabled:opacity-50"
               >
                 {submitting ? "Submitting..." : "Submit Booking Request"}
               </button>

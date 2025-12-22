@@ -136,7 +136,7 @@ export default function AddExpeditionPage() {
           <label>Title</label>
           <input
             {...register("title", { required: true })}
-            className="w-full border p-3 rounded"
+            className="w-full border p-3 rounded border-black/20"
             placeholder="Everest Base Camp"
           />
         </div>
@@ -146,7 +146,7 @@ export default function AddExpeditionPage() {
             <label>Location</label>
             <input
               {...register("location", { required: true })}
-              className="w-full border p-3 rounded"
+              className="w-full border p-3 rounded border-black/20"
               placeholder="Nepal"
             />
           </div>
@@ -154,7 +154,7 @@ export default function AddExpeditionPage() {
             <label>Duration</label>
             <input
               {...register("duration", { required: true })}
-              className="w-full border p-3 rounded"
+              className="w-full border p-3 rounded border-black/20"
               placeholder="10 Days"
             />
           </div>
@@ -163,7 +163,7 @@ export default function AddExpeditionPage() {
             <input
               type="text"
               {...register("price", { required: true })}
-              className="w-full border p-3 rounded"
+              className="w-full border p-3 rounded border-black/20"
               placeholder="Price in USD"
             />
           </div>
@@ -174,7 +174,7 @@ export default function AddExpeditionPage() {
             <label>Difficulty</label>
             <select
               {...register("difficulty")}
-              className="w-full border p-3 rounded"
+              className="w-full border p-3 rounded border-black/20"
             >
               <option>Beginner</option>
               <option>Intermediate</option>
@@ -185,7 +185,7 @@ export default function AddExpeditionPage() {
             <label>Budget</label>
             <select
               {...register("budget")}
-              className="w-full border p-3 rounded"
+              className="w-full border p-3 rounded border-black/20"
             >
               <option>Low</option>
               <option>Medium</option>
@@ -197,7 +197,7 @@ export default function AddExpeditionPage() {
             <input
               type="text"
               {...register("groupSize", { required: true })}
-              className="w-full border p-3 rounded"
+              className="w-full border p-3 rounded border-black/20"
               placeholder="Max participants"
             />
           </div>
@@ -208,7 +208,7 @@ export default function AddExpeditionPage() {
           <input
             type="text"
             {...register("maxElevation")}
-            className="w-full border p-3 rounded"
+            className="w-full border p-3 rounded border-black/20"
             placeholder="e.g., 5364"
           />
         </div>
@@ -217,7 +217,7 @@ export default function AddExpeditionPage() {
           <label>Short Description</label>
           <input
             {...register("shortDescription")}
-            className="w-full border p-3 rounded"
+            className="w-full border p-3 rounded border-black/20"
             placeholder="One-line summary"
           />
         </div>
@@ -227,7 +227,7 @@ export default function AddExpeditionPage() {
           <textarea
             {...register("description")}
             rows={6}
-            className="w-full border p-3 rounded"
+            className="w-full border p-3 rounded border-black/20"
           />
         </div>
 
@@ -240,7 +240,7 @@ export default function AddExpeditionPage() {
             accept="image/*"
             {...register("images")}
             onChange={handleImageChange}
-            className="w-full border p-2 rounded"
+            className="w-full border p-2 rounded border-black/20"
           />
           <div className="flex gap-2 mt-2 flex-wrap">
             {imagePreviews.map((src, idx) => (
@@ -248,7 +248,7 @@ export default function AddExpeditionPage() {
                 key={idx}
                 src={src}
                 alt={`preview-${idx}`}
-                className="h-20 w-20 object-cover rounded"
+                className="h-20 w-20 object-cover rounded border-black/20"
               />
             ))}
           </div>
@@ -261,7 +261,7 @@ export default function AddExpeditionPage() {
             <div key={field.id} className="flex gap-2 mb-2">
               <input
                 {...register(`highlights.${index}.value`)}
-                className="flex-1 border p-2 rounded"
+                className="flex-1 border p-2 rounded border-black/20"
                 placeholder="Highlight"
               />
               <button
@@ -286,23 +286,26 @@ export default function AddExpeditionPage() {
         <div>
           <label className="pr-5">Itinerary</label>
           {itineraryArray.fields.map((field, index) => (
-            <div key={field.id} className="mb-2 border p-2 rounded space-y-1">
+            <div
+              key={field.id}
+              className="mb-2 border p-2 rounded space-y-1 border-black/20"
+            >
               <input
                 type="number"
                 {...register(`itinerary.${index}.day`)}
                 placeholder="Day"
-                className="w-full border p-2 rounded"
+                className="w-full border p-2 rounded border-black/20"
               />
               <input
                 {...register(`itinerary.${index}.title`)}
                 placeholder="Title"
-                className="w-full border p-2 rounded"
+                className="w-full border p-2 rounded border-black/20"
               />
               <textarea
                 {...register(`itinerary.${index}.description`)}
                 placeholder="Description"
                 rows={2}
-                className="w-full border p-2 rounded resize-none min-h-0"
+                className="w-full border p-2 rounded resize-none min-h-0 border-black/20"
               />
               <button
                 type="button"
@@ -331,7 +334,7 @@ export default function AddExpeditionPage() {
             <div key={field.id} className="flex gap-2 mb-2">
               <input
                 {...register(`included.${index}.value`)}
-                className="flex-1 border p-2 rounded"
+                className="flex-1 border p-2 rounded border-black/20"
               />
               <button
                 type="button"
@@ -358,7 +361,7 @@ export default function AddExpeditionPage() {
             <div key={field.id} className="flex gap-2 mb-2">
               <input
                 {...register(`notIncluded.${index}.value`)}
-                className="flex-1 border p-2 rounded"
+                className="flex-1 border p-2 rounded border-black/20"
               />
               <button
                 type="button"

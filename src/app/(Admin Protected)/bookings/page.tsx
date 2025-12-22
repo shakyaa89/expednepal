@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import { Edit, Check, X, Clock } from "lucide-react";
+import { Edit, Check, X, Clock, Loader2 } from "lucide-react";
 import { Booking } from "@/interfaces/expedition";
 import toast from "react-hot-toast";
 
@@ -10,6 +10,10 @@ export default function Page() {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const [isApproving, setIsApproving] = useState<boolean>(false);
+  const [isDeclining, setIsDeclining] = useState<boolean>(false);
+  const [isPending, setIsPending] = useState<boolean>(false);
 
   const fetchBookings = async () => {
     try {
@@ -29,32 +33,41 @@ export default function Page() {
   }, []);
 
   const handleApprove = async (id: string) => {
+    setIsApproving(true);
     try {
       const response = await axios.put(`/api/bookings/${id}/approve`);
       toast.success(response?.data?.message);
       fetchBookings();
     } catch (err) {
       console.error(err);
+    } finally {
+      setIsApproving(false);
     }
   };
 
   const handleDecline = async (id: string) => {
+    setIsDeclining(true);
     try {
       const response = await axios.put(`/api/bookings/${id}/decline`);
       toast.success(response?.data?.message);
       fetchBookings();
     } catch (err) {
       console.error(err);
+    } finally {
+      setIsDeclining(false);
     }
   };
 
   const handlePending = async (id: string) => {
+    setIsPending(true);
     try {
       const response = await axios.put(`/api/bookings/${id}/pending`);
       toast.success(response?.data?.message);
       fetchBookings();
     } catch (err) {
       console.error(err);
+    } finally {
+      setIsPending(false);
     }
   };
 
@@ -62,6 +75,9 @@ export default function Page() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-semibold">Recent Bookings</h1>
+        <button onClick={fetchBookings} className="px-5 py-2 border rounded">
+          Refresh
+        </button>
       </div>
 
       <div className="bg-white rounded shadow-sm p-4">
@@ -93,11 +109,11 @@ export default function Page() {
                   {bookings.map((b) => (
                     <tr
                       key={b._id}
-                      className="border-b last:border-b-0 text-sm"
+                      className="border-b border-black/20 last:border-b-0 text-sm"
                     >
                       <td className="py-3 text-center">{b.startDate || "-"}</td>
                       <td className="py-3 text-center">
-                        {b.user?.fullname || b.email || "-"}
+                        {b.user?.fullname || "-"}
                       </td>
                       <td className="py-3 text-center">
                         {b.expedition?.title || "-"}
@@ -125,7 +141,11 @@ export default function Page() {
                               onClick={() => handleApprove(b?._id)}
                               className="p-2 rounded-md bg-green-600 text-white hover:bg-green-700"
                             >
-                              <Check size={16} />
+                              {isApproving ? (
+                                <Loader2 size={16} className="animate-spin" />
+                              ) : (
+                                <Check size={16} />
+                              )}
                             </button>
                           )}
                           {b.status !== "declined" && (
@@ -134,7 +154,11 @@ export default function Page() {
                               onClick={() => handleDecline(b?._id)}
                               className="p-2 rounded-md bg-red-600 text-white hover:bg-red-700"
                             >
-                              <X size={16} />
+                              {isDeclining ? (
+                                <Loader2 size={16} className="animate-spin" />
+                              ) : (
+                                <X size={16} />
+                              )}
                             </button>
                           )}
                           {b.status !== "pending" && (
@@ -143,7 +167,11 @@ export default function Page() {
                               onClick={() => handlePending(b?._id)}
                               className="p-2 rounded-md bg-red-600 text-white hover:bg-red-700"
                             >
-                              <Clock size={16} />
+                              {isPending ? (
+                                <Loader2 size={16} className="animate-spin" />
+                              ) : (
+                                <Clock size={16} />
+                              )}
                             </button>
                           )}
                         </div>
@@ -168,13 +196,13 @@ export default function Page() {
                   <div className="flex justify-between text-sm text-gray-500">
                     <span>Name:</span>
                     <span className="text-center">
-                      {b.fullName || b.email || "-"}
+                      {b.user?.fullname || "-"}
                     </span>
                   </div>
                   <div className="flex justify-between text-sm text-gray-500">
                     <span>Expedition:</span>
                     <span className="text-center">
-                      {b.expeditionTitle || "-"}
+                      {b.expedition?.title || "-"}
                     </span>
                   </div>
                   <div className="flex justify-between text-sm text-gray-500">
@@ -184,12 +212,14 @@ export default function Page() {
                   <div className="flex justify-between text-sm text-gray-500">
                     <span>Contact:</span>
                     <span className="text-center">
-                      {b.phone || b.email || "-"}
+                      {b.user?.phoneNum || b.email || "-"}
                     </span>
                   </div>
                   <div className="flex justify-between text-sm text-gray-500">
                     <span>Status:</span>
-                    <span className="text-center">{b.status || "Pending"}</span>
+                    <span className="text-center capitalize">
+                      {b.status || "Pending"}
+                    </span>
                   </div>
                   <div className="flex justify-end mt-2">
                     <div className="inline-flex items-center gap-2">
@@ -199,24 +229,45 @@ export default function Page() {
                       >
                         <Edit size={16} />
                       </button>
-                      <button
-                        title="Confirm"
-                        className="p-2 rounded-md bg-green-600 text-white hover:bg-green-700"
-                      >
-                        <Check size={16} />
-                      </button>
-                      <button
-                        title="Reject"
-                        className="p-2 rounded-md bg-red-600 text-white hover:bg-red-700"
-                      >
-                        <X size={16} />
-                      </button>
-                      <span
-                        title="Pending"
-                        className="p-2 rounded-md text-gray-600"
-                      >
-                        <Clock size={16} />
-                      </span>
+                      {b.status !== "approved" && (
+                        <button
+                          title="Approve"
+                          onClick={() => handleApprove(b?._id)}
+                          className="p-2 rounded-md bg-green-600 text-white hover:bg-green-700"
+                        >
+                          {isApproving ? (
+                            <Loader2 size={16} className="animate-spin" />
+                          ) : (
+                            <Check size={16} />
+                          )}
+                        </button>
+                      )}
+                      {b.status !== "declined" && (
+                        <button
+                          title="Decline"
+                          onClick={() => handleDecline(b?._id)}
+                          className="p-2 rounded-md bg-red-600 text-white hover:bg-red-700"
+                        >
+                          {isDeclining ? (
+                            <Loader2 size={16} className="animate-spin" />
+                          ) : (
+                            <X size={16} />
+                          )}
+                        </button>
+                      )}
+                      {b.status !== "pending" && (
+                        <button
+                          title="Pending"
+                          onClick={() => handlePending(b?._id)}
+                          className="p-2 rounded-md bg-red-600 text-white hover:bg-red-700"
+                        >
+                          {isPending ? (
+                            <Loader2 size={16} className="animate-spin" />
+                          ) : (
+                            <Clock size={16} />
+                          )}
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>

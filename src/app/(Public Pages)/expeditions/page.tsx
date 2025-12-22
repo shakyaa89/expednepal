@@ -56,7 +56,6 @@ export default function Page() {
       </button>
 
       <div className="flex flex-row max-sm:flex-col">
-        {/* Filters */}
         <div
           className={`w-64 h-screen p-6 border-r border-[#144736]/40 bg-transparent max-sm:w-full max-sm:h-auto max-sm:border-r-0 max-sm:border-b max-sm:p-4 ${
             open ? "max-sm:block" : "max-sm:hidden"
@@ -185,6 +184,12 @@ export default function Page() {
           {loading && (
             <div className="w-full flex justify-center items-center mt-20">
               <Loader2 className="animate-spin" size={50} color="#144736" />
+            </div>
+          )}
+
+          {!loading && filteredExpeditions.length === 0 && (
+            <div className="w-full flex justify-center items-center mt-20">
+              <p className="text-2xl ">No expeditions found</p>
             </div>
           )}
 

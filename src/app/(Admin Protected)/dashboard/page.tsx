@@ -2,10 +2,19 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import axios from "axios";
-import { Expedition } from "@/interfaces/expedition";
+import { Booking, Expedition } from "@/interfaces/expedition";
+import toast from "react-hot-toast";
+import { Check, Clock, Edit, Loader2, X } from "lucide-react";
 
 export default function Page() {
   const [recentExpeditions, setExpeditions] = useState<Expedition[]>([]);
+  const [recentBookings, setRecentBookings] = useState<Booking[]>([]);
+
+  const [loading, setLoading] = useState(false);
+
+  const [isApproving, setIsApproving] = useState<boolean>(false);
+  const [isDeclining, setIsDeclining] = useState<boolean>(false);
+  const [isPending, setIsPending] = useState<boolean>(false);
 
   const stats = [
     { id: 1, label: "Total Expeditions", value: recentExpeditions.length },
@@ -14,44 +23,67 @@ export default function Page() {
     { id: 4, label: "Active Users", value: 128 },
   ];
 
-  async function fetchExpedition() {
+  async function fetchDashboardData() {
+    setLoading(true);
     try {
-      const response = await axios.get("/api/expeditions");
+      const bookingResponse = await axios.get("/api/bookings");
 
-      const recent = response?.data?.data.slice(-3);
+      const recentBookingsThree = bookingResponse.data?.data.slice(-3);
+      setRecentBookings(recentBookingsThree);
+
+      const expeditionResponse = await axios.get("/api/expeditions");
+
+      const recent = expeditionResponse?.data?.data.slice(-3);
       setExpeditions(recent);
     } catch (error) {
       console.log(error);
+    } finally {
+      setLoading(false);
     }
   }
 
   useEffect(() => {
-    fetchExpedition();
+    fetchDashboardData();
   }, []);
 
-  const recentBookings = [
-    {
-      id: 1,
-      name: "Alice B.",
-      expedition: "Everest Base Camp",
-      amount: "$1200",
-      status: "Confirmed",
-    },
-    {
-      id: 2,
-      name: "Rahul K.",
-      expedition: "Annapurna Circuit",
-      amount: "$900",
-      status: "Pending",
-    },
-    {
-      id: 3,
-      name: "Maya S.",
-      expedition: "Poon Hill Trek",
-      amount: "$250",
-      status: "Cancelled",
-    },
-  ];
+  const handleApprove = async (id: string) => {
+    setIsApproving(true);
+    try {
+      const response = await axios.put(`/api/bookings/${id}/approve`);
+      toast.success(response?.data?.message);
+      fetchDashboardData();
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsApproving(false);
+    }
+  };
+
+  const handleDecline = async (id: string) => {
+    setIsDeclining(true);
+    try {
+      const response = await axios.put(`/api/bookings/${id}/decline`);
+      toast.success(response?.data?.message);
+      fetchDashboardData();
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsDeclining(false);
+    }
+  };
+
+  const handlePending = async (id: string) => {
+    setIsPending(true);
+    try {
+      const response = await axios.put(`/api/bookings/${id}/pending`);
+      toast.success(response?.data?.message);
+      fetchDashboardData();
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsPending(false);
+    }
+  };
 
   return (
     <div className="p-4 sm:p-6">
@@ -125,44 +157,93 @@ export default function Page() {
               <div className="text-sm text-gray-500">Showing last 3</div>
             </div>
 
-            <table className="w-full text-left text-sm sm:text-base min-w-[500px]">
-              <thead>
-                <tr className="text-gray-600 border-b">
-                  <th className="py-2">Name</th>
-                  <th className="py-2">Expedition</th>
-                  <th className="py-2">Amount</th>
-                  <th className="py-2">Status</th>
-                  <th className="py-2">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {recentBookings.map((b) => (
-                  <tr key={b.id} className="border-b last:border-b-0">
-                    <td className="py-2">{b.name}</td>
-                    <td className="py-2">{b.expedition}</td>
-                    <td className="py-2">{b.amount}</td>
-                    <td className="py-2">
-                      <span
-                        className={`px-2 py-1 rounded-full text-xs sm:text-sm ${
-                          b.status === "Confirmed"
-                            ? "bg-green-100 text-green-800"
-                            : b.status === "Pending"
-                            ? "bg-yellow-100 text-yellow-800"
-                            : "bg-red-100 text-red-800"
-                        }`}
-                      >
-                        {b.status}
-                      </span>
-                    </td>
-                    <td className="py-2">
-                      <button className="px-3 py-1 bg-[#144736] text-white rounded text-xs sm:text-sm">
-                        Details
-                      </button>
-                    </td>
+            <div className="w-full overflow-x-auto">
+              <table className="w-full min-w-[600px] text-center text-sm sm:text-base">
+                <thead>
+                  <tr className="text-gray-600 border-b">
+                    <th className="py-2 px-2">Name</th>
+                    <th className="py-2 px-2">Expedition</th>
+                    <th className="py-2 px-2">Amount</th>
+                    <th className="py-2 px-2">Status</th>
+                    <th className="py-2 px-2">Action</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {recentBookings.map((b) => (
+                    <tr key={b._id} className="border-b last:border-b-0">
+                      <td className="py-2 px-2">{b.user?.fullname}</td>
+                      <td className="py-2 px-2">{b.expedition?.title}</td>
+                      <td className="py-2 px-2">${b.expedition?.price}</td>
+                      <td className="py-2 px-2">
+                        <span
+                          className={`px-2 py-1 rounded-full text-xs sm:text-sm capitalize ${
+                            b.status === "Confirmed"
+                              ? "bg-green-100 text-green-800"
+                              : b.status === "Pending"
+                              ? "bg-yellow-100 text-yellow-800"
+                              : "bg-red-100 text-red-800"
+                          }`}
+                        >
+                          {b.status}
+                        </span>
+                      </td>
+                      <td className="py-2 px-2">
+                        <div className="flex justify-center flex-wrap gap-2">
+                          <button
+                            title="Edit"
+                            className="p-2 rounded-md text-[#144736] hover:bg-gray-100"
+                          >
+                            <Edit size={16} />
+                          </button>
+
+                          {b.status !== "approved" && (
+                            <button
+                              title="Approve"
+                              onClick={() => handleApprove(b?._id)}
+                              className="p-2 rounded-md bg-green-600 text-white hover:bg-green-700"
+                            >
+                              {isApproving ? (
+                                <Loader2 size={16} className="animate-spin" />
+                              ) : (
+                                <Check size={16} />
+                              )}
+                            </button>
+                          )}
+
+                          {b.status !== "declined" && (
+                            <button
+                              title="Decline"
+                              onClick={() => handleDecline(b?._id)}
+                              className="p-2 rounded-md bg-red-600 text-white hover:bg-red-700"
+                            >
+                              {isDeclining ? (
+                                <Loader2 size={16} className="animate-spin" />
+                              ) : (
+                                <X size={16} />
+                              )}
+                            </button>
+                          )}
+
+                          {b.status !== "pending" && (
+                            <button
+                              title="Pending"
+                              onClick={() => handlePending(b?._id)}
+                              className="p-2 rounded-md bg-red-600 text-white hover:bg-red-700"
+                            >
+                              {isPending ? (
+                                <Loader2 size={16} className="animate-spin" />
+                              ) : (
+                                <Clock size={16} />
+                              )}
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
 
