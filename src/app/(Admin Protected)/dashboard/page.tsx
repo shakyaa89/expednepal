@@ -10,15 +10,14 @@ export default function Page() {
   const [recentExpeditions, setExpeditions] = useState<Expedition[]>([]);
   const [recentBookings, setRecentBookings] = useState<Booking[]>([]);
 
+  const [bookingCount, setBookingCount] = useState(0);
+  const [expeditionCount, setExpeditionCount] = useState(0);
+
   const [loading, setLoading] = useState(false);
 
-  const [isApproving, setIsApproving] = useState<boolean>(false);
-  const [isDeclining, setIsDeclining] = useState<boolean>(false);
-  const [isPending, setIsPending] = useState<boolean>(false);
-
   const stats = [
-    { id: 1, label: "Total Expeditions", value: recentExpeditions.length },
-    { id: 2, label: "Total Bookings", value: 312 },
+    { id: 1, label: "Total Expeditions", value: expeditionCount },
+    { id: 2, label: "Total Bookings", value: bookingCount },
     { id: 3, label: "Revenue (USD)", value: "$42,800" },
     { id: 4, label: "Active Users", value: 128 },
   ];
@@ -27,12 +26,12 @@ export default function Page() {
     setLoading(true);
     try {
       const bookingResponse = await axios.get("/api/bookings");
-
+      setBookingCount(bookingResponse.data?.data.length);
       const recentBookingsThree = bookingResponse.data?.data.slice(-3);
       setRecentBookings(recentBookingsThree);
 
       const expeditionResponse = await axios.get("/api/expeditions");
-
+      setExpeditionCount(expeditionResponse.data?.data.length);
       const recent = expeditionResponse?.data?.data.slice(-3);
       setExpeditions(recent);
     } catch (error) {
@@ -47,41 +46,32 @@ export default function Page() {
   }, []);
 
   const handleApprove = async (id: string) => {
-    setIsApproving(true);
     try {
       const response = await axios.put(`/api/bookings/${id}/approve`);
       toast.success(response?.data?.message);
       fetchDashboardData();
     } catch (err) {
       console.error(err);
-    } finally {
-      setIsApproving(false);
     }
   };
 
   const handleDecline = async (id: string) => {
-    setIsDeclining(true);
     try {
       const response = await axios.put(`/api/bookings/${id}/decline`);
       toast.success(response?.data?.message);
       fetchDashboardData();
     } catch (err) {
       console.error(err);
-    } finally {
-      setIsDeclining(false);
     }
   };
 
   const handlePending = async (id: string) => {
-    setIsPending(true);
     try {
       const response = await axios.put(`/api/bookings/${id}/pending`);
       toast.success(response?.data?.message);
       fetchDashboardData();
     } catch (err) {
       console.error(err);
-    } finally {
-      setIsPending(false);
     }
   };
 
@@ -202,11 +192,7 @@ export default function Page() {
                               onClick={() => handleApprove(b?._id)}
                               className="p-2 rounded-md bg-green-600 text-white hover:bg-green-700"
                             >
-                              {isApproving ? (
-                                <Loader2 size={16} className="animate-spin" />
-                              ) : (
-                                <Check size={16} />
-                              )}
+                              <Check size={16} />
                             </button>
                           )}
 
@@ -216,11 +202,7 @@ export default function Page() {
                               onClick={() => handleDecline(b?._id)}
                               className="p-2 rounded-md bg-red-600 text-white hover:bg-red-700"
                             >
-                              {isDeclining ? (
-                                <Loader2 size={16} className="animate-spin" />
-                              ) : (
-                                <X size={16} />
-                              )}
+                              <X size={16} />
                             </button>
                           )}
 
@@ -230,11 +212,7 @@ export default function Page() {
                               onClick={() => handlePending(b?._id)}
                               className="p-2 rounded-md bg-red-600 text-white hover:bg-red-700"
                             >
-                              {isPending ? (
-                                <Loader2 size={16} className="animate-spin" />
-                              ) : (
-                                <Clock size={16} />
-                              )}
+                              <Clock size={16} />
                             </button>
                           )}
                         </div>

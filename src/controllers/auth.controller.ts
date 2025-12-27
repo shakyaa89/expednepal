@@ -39,19 +39,52 @@ export const loginUser = async (email: string, password: string) => {
 
   if (!compare) return null;
 
-  // const token = jwt.sign(
-  //   {
-  //     userId: user._id,
-  //     userRole: user.role,
-  //     user: user,
-  //   },
-  //   process.env.JWT_SECRET_KEY!,
-  //   {
-  //     expiresIn: "1d",
-  //   }
-  // );
-
   console.log(user);
 
   return { user };
+};
+
+export const updateUser = async (
+  id: string,
+  updates: {
+    fullname?: string;
+    email?: string;
+    phoneNum?: string;
+    userLocation?: string;
+    currentPassword?: string;
+    newPassword?: string;
+  }
+) => {
+  const user = await User.findById(id);
+
+  if (!user) throw new Error("User not found");
+
+  if (updates.email && updates.email !== user.email) {
+    const existing = await User.findOne({ email: updates.email });
+    if (existing && existing._id.toString() !== id) {
+      throw new Error("Email already in use");
+    }
+    user.email = updates.email;
+  }
+
+  if (updates.fullname) user.fullname = updates.fullname;
+  if (updates.phoneNum) user.phoneNum = updates.phoneNum;
+  if (updates.userLocation) user.userLocation = updates.userLocation;
+
+  // Handle password change: require currentPassword to match
+  if (updates.newPassword) {
+    if (!updates.currentPassword) {
+      throw new Error("Current password is required to set a new password");
+    }
+
+    const match = await bcrypt.compare(updates.currentPassword, user.password);
+    if (!match) throw new Error("Current password is incorrect");
+
+    const hashed = await bcrypt.hash(updates.newPassword, 10);
+    user.password = hashed;
+  }
+
+  await user.save();
+
+  return user;
 };

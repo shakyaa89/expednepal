@@ -11,6 +11,10 @@ export default function Page() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const [actionLoading, setActionLoading] = useState<
+    Record<string, string | null>
+  >({});
+
   const [isApproving, setIsApproving] = useState<boolean>(false);
   const [isDeclining, setIsDeclining] = useState<boolean>(false);
   const [isPending, setIsPending] = useState<boolean>(false);
@@ -33,41 +37,35 @@ export default function Page() {
   }, []);
 
   const handleApprove = async (id: string) => {
-    setIsApproving(true);
+    setActionLoading((p) => ({ ...p, [id]: "approve" }));
     try {
-      const response = await axios.put(`/api/bookings/${id}/approve`);
-      toast.success(response?.data?.message);
+      const res = await axios.put(`/api/bookings/${id}/approve`);
+      toast.success(res?.data?.message);
       fetchBookings();
-    } catch (err) {
-      console.error(err);
     } finally {
-      setIsApproving(false);
+      setActionLoading((p) => ({ ...p, [id]: null }));
     }
   };
 
   const handleDecline = async (id: string) => {
-    setIsDeclining(true);
+    setActionLoading((p) => ({ ...p, [id]: "decline" }));
     try {
-      const response = await axios.put(`/api/bookings/${id}/decline`);
-      toast.success(response?.data?.message);
+      const res = await axios.put(`/api/bookings/${id}/decline`);
+      toast.success(res?.data?.message);
       fetchBookings();
-    } catch (err) {
-      console.error(err);
     } finally {
-      setIsDeclining(false);
+      setActionLoading((p) => ({ ...p, [id]: null }));
     }
   };
 
   const handlePending = async (id: string) => {
-    setIsPending(true);
+    setActionLoading((p) => ({ ...p, [id]: "pending" }));
     try {
-      const response = await axios.put(`/api/bookings/${id}/pending`);
-      toast.success(response?.data?.message);
+      const res = await axios.put(`/api/bookings/${id}/pending`);
+      toast.success(res?.data?.message);
       fetchBookings();
-    } catch (err) {
-      console.error(err);
     } finally {
-      setIsPending(false);
+      setActionLoading((p) => ({ ...p, [id]: null }));
     }
   };
 
@@ -141,7 +139,7 @@ export default function Page() {
                               onClick={() => handleApprove(b?._id)}
                               className="p-2 rounded-md bg-green-600 text-white hover:bg-green-700"
                             >
-                              {isApproving ? (
+                              {actionLoading[b._id] === "approve" ? (
                                 <Loader2 size={16} className="animate-spin" />
                               ) : (
                                 <Check size={16} />
@@ -154,7 +152,7 @@ export default function Page() {
                               onClick={() => handleDecline(b?._id)}
                               className="p-2 rounded-md bg-red-600 text-white hover:bg-red-700"
                             >
-                              {isDeclining ? (
+                              {actionLoading[b._id] === "decline" ? (
                                 <Loader2 size={16} className="animate-spin" />
                               ) : (
                                 <X size={16} />
@@ -167,7 +165,7 @@ export default function Page() {
                               onClick={() => handlePending(b?._id)}
                               className="p-2 rounded-md bg-red-600 text-white hover:bg-red-700"
                             >
-                              {isPending ? (
+                              {actionLoading[b._id] === "pending" ? (
                                 <Loader2 size={16} className="animate-spin" />
                               ) : (
                                 <Clock size={16} />
@@ -235,7 +233,7 @@ export default function Page() {
                           onClick={() => handleApprove(b?._id)}
                           className="p-2 rounded-md bg-green-600 text-white hover:bg-green-700"
                         >
-                          {isApproving ? (
+                          {actionLoading[b._id] === "approve" ? (
                             <Loader2 size={16} className="animate-spin" />
                           ) : (
                             <Check size={16} />
@@ -248,7 +246,7 @@ export default function Page() {
                           onClick={() => handleDecline(b?._id)}
                           className="p-2 rounded-md bg-red-600 text-white hover:bg-red-700"
                         >
-                          {isDeclining ? (
+                          {actionLoading[b._id] === "decline" ? (
                             <Loader2 size={16} className="animate-spin" />
                           ) : (
                             <X size={16} />
@@ -261,7 +259,7 @@ export default function Page() {
                           onClick={() => handlePending(b?._id)}
                           className="p-2 rounded-md bg-red-600 text-white hover:bg-red-700"
                         >
-                          {isPending ? (
+                          {actionLoading[b._id] === "pending" ? (
                             <Loader2 size={16} className="animate-spin" />
                           ) : (
                             <Clock size={16} />

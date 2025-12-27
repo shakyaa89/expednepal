@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import axios from "axios";
+import toast from "react-hot-toast";
 import { useSession } from "next-auth/react";
 
 export default function Page() {
@@ -19,6 +22,48 @@ export default function Page() {
   const [newPassword, setNewPassword] = useState<string>("");
   const [confirmPassword, setConfirmPassword] = useState<string>("");
   const [profilePicture, setProfilePicture] = useState<File | null>(null);
+  const [loading, setLoading] = useState(false);
+  const router = useRouter();
+
+  const handleSave = async () => {
+    if (!user?.id) {
+      toast.error("User id missing");
+      return;
+    }
+
+    if (newPassword && newPassword !== confirmPassword) {
+      toast.error("New password and confirm password do not match");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const res = await axios.patch("/api/users/update", {
+        id: user.id,
+        fullname: fullName,
+        email,
+        phoneNum: phone,
+        userLocation: location,
+        currentPassword: currentPassword || undefined,
+        newPassword: newPassword || undefined,
+      });
+
+      const data = res.data;
+
+      toast.success(data?.message || "Profile updated successfully");
+      router.refresh();
+    } catch (err: any) {
+      console.error(err);
+      const message =
+        err?.response?.data?.message ||
+        err?.message ||
+        "Error updating profile";
+      toast.error(message);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="p-6">
@@ -142,8 +187,12 @@ export default function Page() {
             </div>
 
             <div className="flex items-center gap-3 pt-4">
-              <button className="px-5 py-2 bg-[#144736] text-white rounded font-medium">
-                Save Profile
+              <button
+                onClick={handleSave}
+                disabled={loading}
+                className="px-5 py-2 bg-[#144736] text-white rounded font-medium disabled:opacity-60"
+              >
+                {loading ? "Saving..." : "Save Profile"}
               </button>
             </div>
           </div>

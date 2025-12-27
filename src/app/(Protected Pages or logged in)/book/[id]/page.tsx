@@ -49,6 +49,8 @@ function Page() {
   const [submitting, setSubmitting] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
 
+  const [isValid, setIsValid] = useState(false);
+
   // Submit Handler
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -82,7 +84,6 @@ function Page() {
 
       const response = await axios.post("/api/bookings/add", payload);
 
-      // show themed modal and toast
       setShowSuccessModal(true);
       toast.success(response?.data?.message || "Booking submitted");
 
@@ -305,7 +306,10 @@ function Page() {
                 <input
                   type="checkbox"
                   checked={agreeToTerms}
-                  onChange={(e) => setAgreeToTerms(e.target.checked)}
+                  onChange={(e) => {
+                    setAgreeToTerms(e.target.checked);
+                    setIsValid(!isValid);
+                  }}
                   className="mt-1"
                 />
                 <label className="ml-2 text-sm">
@@ -315,7 +319,7 @@ function Page() {
 
               <button
                 type="submit"
-                disabled={submitting}
+                disabled={!isValid}
                 className="w-full px-6 py-3 bg-[#144736] text-white rounded-md disabled:opacity-50"
               >
                 {submitting ? "Submitting..." : "Submit Booking Request"}

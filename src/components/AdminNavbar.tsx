@@ -71,14 +71,6 @@ const AdminNavbar = () => {
           >
             Users
           </Link>
-
-          <Link
-            href="/settings"
-            className="block px-3 py-2 rounded text-[#144736] hover:bg-[#f0f6f4]"
-            onClick={() => setIsOpen(false)}
-          >
-            Settings
-          </Link>
         </nav>
       </aside>
 

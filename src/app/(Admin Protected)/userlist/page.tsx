@@ -48,7 +48,7 @@ export default function Page() {
               <th className="py-2">Email</th>
               <th className="py-2">Phone Number</th>
               <th className="py-2">Location</th>
-              <th className="py-2">Actions</th>
+              {/* <th className="py-2">Actions</th> */}
             </tr>
           </thead>
           <tbody>
@@ -61,13 +61,13 @@ export default function Page() {
                 <td className="py-3">{e.email}</td>
                 <td className="py-3">{e.phoneNum}</td>
                 <td className="py-3">{e.userLocation || "-"}</td>
-                <td className="py-3">
+                {/* <td className="py-3">
                   <div className="flex justify-center flex-col sm:flex-row gap-2">
                     <button className="px-3 py-1 bg-red-100 text-red-800 rounded text-xs sm:text-sm">
                       Delete
                     </button>
                   </div>
-                </td>
+                </td> */}
               </tr>
             ))}
           </tbody>
