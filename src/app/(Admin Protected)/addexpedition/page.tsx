@@ -117,7 +117,7 @@ export default function AddExpeditionPage() {
   };
 
   return (
-    <div className="p-6 max-w-6xl mx-auto">
+    <div className="md:p-6 max-w-6xl md:mx-auto">
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-3xl font-semibold">Add Expedition</h1>
         <Link

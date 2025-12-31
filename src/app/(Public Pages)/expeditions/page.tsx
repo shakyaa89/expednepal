@@ -195,7 +195,10 @@ export default function Page() {
 
           <div className="flex-1 p-4 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-4">
             {filteredExpeditions.map((expedition) => (
-              <Link href={`/expeditions/${expedition._id}`}>
+              <Link
+                key={expedition._id}
+                href={`/expeditions/${expedition._id}`}
+              >
                 <div
                   key={expedition._id}
                   className="relative group rounded shadow-sm w-full aspect-square overflow-hidden"
@@ -207,7 +210,7 @@ export default function Page() {
                     className="absolute inset-0 w-full h-full object-cover"
                   />
                   <div className="absolute p-4 sm:p-1 md:p-3 lg:p-6 inset-0 bg-black/40 select-none group-hover:bg-black/80 transition-all duration-300 flex flex-col justify-end items-start text-white">
-                    <h3 className="font-semibold text-3xl text-center">
+                    <h3 className="font-semibold text-3xl">
                       {expedition.title}
                     </h3>
 

@@ -13,7 +13,7 @@ export default function Page() {
   const [bookingCount, setBookingCount] = useState(0);
   const [expeditionCount, setExpeditionCount] = useState(0);
 
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const stats = [
     { id: 1, label: "Total Expeditions", value: expeditionCount },
@@ -23,7 +23,6 @@ export default function Page() {
   ];
 
   async function fetchDashboardData() {
-    setLoading(true);
     try {
       const bookingResponse = await axios.get("/api/bookings");
       setBookingCount(bookingResponse.data?.data.length);
@@ -75,6 +74,14 @@ export default function Page() {
     }
   };
 
+  if (loading) {
+    return (
+      <div className="w-full flex items-center justify-center mt-40">
+        <Loader2 size={32} className="animate-spin" />
+      </div>
+    );
+  }
+
   return (
     <div className="p-4 sm:p-6">
       <div className="max-w-7xl mx-auto">
@@ -83,13 +90,6 @@ export default function Page() {
             Admin Dashboard
           </h1>
           <div className="flex flex-wrap gap-3">
-            <Link
-              href="/"
-              className="px-3 sm:px-4 py-2 border border-[#144736] text-[#144736] rounded font-medium bg-transparent text-sm sm:text-base"
-            >
-              View Site
-            </Link>
-
             <Link
               href="/addexpedition"
               className="px-3 sm:px-4 py-2 bg-[#144736] text-white rounded font-medium text-sm sm:text-base"

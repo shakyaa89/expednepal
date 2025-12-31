@@ -14,6 +14,9 @@ const cormorant = Cormorant({
 export const metadata: Metadata = {
   title: "ExpedNepal",
   description: "Next App",
+  icons: {
+    icon: "/favicon.ico",
+  },
 };
 
 export default function RootLayout({

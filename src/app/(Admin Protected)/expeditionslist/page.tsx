@@ -1,5 +1,6 @@
 "use client";
 import axios from "axios";
+import { set } from "mongoose";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
@@ -16,6 +17,10 @@ interface Expedition {
 
 export default function Page() {
   const [expeditions, setExpeditions] = useState<Expedition[]>([]);
+
+  const [deleteModal, setShowDeleteModal] = useState(false);
+
+  const [expeditionIdDelete, setExpeditionIdDelete] = useState("");
 
   async function fetchExpedition() {
     try {
@@ -42,6 +47,43 @@ export default function Page() {
 
   return (
     <div>
+      {deleteModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          <div
+            className="absolute inset-0 bg-black/50"
+            onClick={() => setShowDeleteModal(false)}
+          />
+
+          <div className="relative bg-white rounded-lg shadow-lg w-11/12 max-w-md p-6">
+            <h2 className="text-2xl font-bold text-[#144736] mb-2">
+              Are you sure you want to delete this expedition?
+            </h2>
+            <p className="text-gray-700 mb-4">
+              Confirm your deletion of this expedition.
+            </p>
+
+            <div className="flex justify-end gap-2">
+              <button
+                onClick={() => {
+                  deleteExpedition(expeditionIdDelete);
+                  setShowDeleteModal(false);
+                  setExpeditionIdDelete("");
+                }}
+                className="px-4 py-2 bg-red-600 text-white rounded-md hover:brightness-105"
+              >
+                Delete
+              </button>
+              <button
+                onClick={() => setShowDeleteModal(false)}
+                className="px-4 py-2 bg-[#144736] text-white rounded-md hover:brightness-105"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
         <h1 className="text-xl sm:text-2xl font-semibold">
           Manage Expeditions
@@ -84,7 +126,10 @@ export default function Page() {
                       Edit
                     </Link>
                     <button
-                      onClick={() => deleteExpedition(e._id)}
+                      onClick={() => {
+                        setExpeditionIdDelete(e._id);
+                        setShowDeleteModal(true);
+                      }}
                       className="px-3 py-1 bg-red-100 text-red-800 rounded text-xs sm:text-sm"
                     >
                       Delete
