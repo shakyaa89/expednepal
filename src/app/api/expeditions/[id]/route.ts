@@ -47,3 +47,69 @@ export async function DELETE(
     return NextResponse.json({ message: "Server error" }, { status: 500 });
   }
 }
+
+export async function PUT(
+  req: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  await connectDB();
+
+  try {
+    const body = await req.json();
+
+    const { id } = await context.params;
+
+    const {
+      title,
+      location,
+      duration,
+      difficulty,
+      budget,
+      price,
+      groupSize,
+      elevation,
+      images,
+      description,
+      highlights,
+      itinerary,
+      included,
+      notIncluded,
+    } = body;
+
+    const updated = await Expedition.findByIdAndUpdate(
+      id,
+      {
+        title,
+        location,
+        duration,
+        difficulty,
+        budget,
+        price,
+        groupSize,
+        elevation,
+        images,
+        description,
+        highlights,
+        itinerary,
+        included,
+        notIncluded,
+      },
+      { new: true, runValidators: true }
+    );
+
+    if (!updated) {
+      return NextResponse.json(
+        { success: false, message: "Expedition not found" },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({ success: true, data: updated });
+  } catch (err) {
+    console.error("Error updating expedition:", err);
+    return NextResponse.json(
+      { success: false, message: "Server error" },
+      { status: 500 }
+    );
+  }
+}

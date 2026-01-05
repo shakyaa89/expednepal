@@ -120,7 +120,7 @@ export default function Page() {
                 <td className="py-3">
                   <div className="flex justify-center flex-col sm:flex-row gap-2">
                     <Link
-                      href="#"
+                      href={`/updateexpedition/${e._id}`}
                       className="px-3 py-1 border border-[#144736] text-[#144736] rounded text-xs sm:text-sm text-center"
                     >
                       Edit

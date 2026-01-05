@@ -49,8 +49,6 @@ function Page() {
   const [submitting, setSubmitting] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
 
-  const [isValid, setIsValid] = useState(false);
-
   // Submit Handler
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,6 +60,11 @@ function Page() {
       !agreeToTerms
     ) {
       toast.error("Please fill all required fields.");
+      return;
+    }
+
+    if (emergencyContactNumber.length !== 10) {
+      toast.error("Please enter a valid 10-digit phone number.");
       return;
     }
 
@@ -87,7 +90,6 @@ function Page() {
       setShowSuccessModal(true);
       toast.success(response?.data?.message || "Booking submitted");
 
-      // Reset fields
       setNumOfPeople(1);
       setStartDate("");
       setExperienceLevel("Beginner");
@@ -201,12 +203,17 @@ function Page() {
 
                   <div>
                     <label className="block text-sm mb-1">
-                      Preferred Start Date *
+                      Preferred Start Date*
                     </label>
                     <input
                       type="date"
                       value={startDate}
                       onChange={(e) => setStartDate(e.target.value)}
+                      min={
+                        new Date(Date.now() + 24 * 60 * 60 * 1000)
+                          .toISOString()
+                          .split("T")[0]
+                      }
                       className="w-full border border-gray-300 p-3 rounded-md"
                     />
                   </div>
@@ -308,7 +315,6 @@ function Page() {
                   checked={agreeToTerms}
                   onChange={(e) => {
                     setAgreeToTerms(e.target.checked);
-                    setIsValid(!isValid);
                   }}
                   className="mt-1"
                 />
@@ -319,7 +325,18 @@ function Page() {
 
               <button
                 type="submit"
-                disabled={!isValid}
+                disabled={
+                  submitting ||
+                  numOfPeople < 1 ||
+                  !startDate ||
+                  !agreeToTerms ||
+                  !medicalConditions ||
+                  !dietaryRestrictions ||
+                  !emergencyContactName ||
+                  !emergencyContactNumber ||
+                  !specialRequests ||
+                  !experienceLevel
+                }
                 className="w-full px-6 py-3 bg-[#144736] text-white rounded-md disabled:opacity-50"
               >
                 {submitting ? "Submitting..." : "Submit Booking Request"}

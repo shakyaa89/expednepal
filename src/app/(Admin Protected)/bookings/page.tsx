@@ -2,7 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import { Edit, Check, X, Clock, Loader2 } from "lucide-react";
+import Link from "next/link";
+import { Edit, Check, X, Clock, Loader2, Eye } from "lucide-react";
 import { Booking } from "@/interfaces/expedition";
 import toast from "react-hot-toast";
 
@@ -89,7 +90,6 @@ export default function Page() {
           </div>
         ) : (
           <>
-            {/* Desktop Table */}
             <div className="overflow-x-auto hidden md:block">
               <table className="w-full text-center">
                 <thead>
@@ -127,12 +127,13 @@ export default function Page() {
                       </td>
                       <td className="py-3 text-center">
                         <div className="inline-flex items-center gap-2">
-                          <button
-                            title="Edit"
+                          <Link
+                            href={`/bookings/${b._id}`}
+                            title="View Details"
                             className="p-2 rounded-md text-[#144736] hover:bg-gray-100"
                           >
-                            <Edit size={16} />
-                          </button>
+                            <Eye size={16} />
+                          </Link>
                           {b.status !== "approved" && (
                             <button
                               title="Approve"
@@ -163,7 +164,7 @@ export default function Page() {
                             <button
                               title="Pending"
                               onClick={() => handlePending(b?._id)}
-                              className="p-2 rounded-md bg-red-600 text-white hover:bg-red-700"
+                              className="p-2 rounded-md bg-white text-gray-800 hover:bg-gray-200 border border-gray-800"
                             >
                               {actionLoading[b._id] === "pending" ? (
                                 <Loader2 size={16} className="animate-spin" />
@@ -180,7 +181,6 @@ export default function Page() {
               </table>
             </div>
 
-            {/* Mobile Cards */}
             <div className="md:hidden space-y-4">
               {bookings.map((b) => (
                 <div
@@ -221,12 +221,13 @@ export default function Page() {
                   </div>
                   <div className="flex justify-end mt-2">
                     <div className="inline-flex items-center gap-2">
-                      <button
+                      <Link
+                        href={`/bookings/${b._id}`}
                         title="Edit"
                         className="p-2 rounded-md text-[#144736] hover:bg-gray-100"
                       >
-                        <Edit size={16} />
-                      </button>
+                        <Eye size={16} />
+                      </Link>
                       {b.status !== "approved" && (
                         <button
                           title="Approve"
