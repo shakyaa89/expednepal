@@ -16,10 +16,6 @@ export default function Page() {
     Record<string, string | null>
   >({});
 
-  const [isApproving, setIsApproving] = useState<boolean>(false);
-  const [isDeclining, setIsDeclining] = useState<boolean>(false);
-  const [isPending, setIsPending] = useState<boolean>(false);
-
   const fetchBookings = async () => {
     try {
       setLoading(true);

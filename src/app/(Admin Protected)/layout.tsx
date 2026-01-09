@@ -9,9 +9,15 @@ export default async function AdminProtectedLayout({
 }) {
   const session = await auth();
 
-  if (!session || (session as any)?.user?.role !== "admin") {
+  if (!session) {
+    redirect("/nologin");
+  }
+
+  if ((session as any)?.user?.role !== "admin") {
     redirect("/noaccess");
   }
+
+  // redirect to login page if not logged in
 
   return (
     <div className="min-h-screen flex flex-col sm:flex-row bg-[#f8faf9]">
