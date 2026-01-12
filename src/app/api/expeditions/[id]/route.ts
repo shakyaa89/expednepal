@@ -15,7 +15,7 @@ export async function GET(
 
     if (!expedition) {
       return NextResponse.json(
-        { success: false, message: "Expedition not found" },
+        { message: "Expedition not found" },
         { status: 404 }
       );
     }
@@ -99,17 +99,14 @@ export async function PUT(
 
     if (!updated) {
       return NextResponse.json(
-        { success: false, message: "Expedition not found" },
+        { message: "Expedition not found" },
         { status: 404 }
       );
     }
 
-    return NextResponse.json({ success: true, data: updated });
+    return NextResponse.json({ data: updated });
   } catch (err) {
     console.error("Error updating expedition:", err);
-    return NextResponse.json(
-      { success: false, message: "Server error" },
-      { status: 500 }
-    );
+    return NextResponse.json({ message: "Server error" }, { status: 500 });
   }
 }

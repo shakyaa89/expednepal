@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import axios from "axios";
@@ -9,19 +9,19 @@ import { useSession } from "next-auth/react";
 
 export default function Page() {
   const { data: session } = useSession();
+  const [fetchedUser, setFetchedUser] = useState(null) as any;
 
   const user = (session as any)?.user;
 
   console.log(user);
 
-  const [fullName, setFullName] = useState<string>(user?.fullname || "");
-  const [email, setEmail] = useState<string>(user?.email || "");
-  const [phone, setPhone] = useState<string>(user?.phoneNum || "");
-  const [location, setLocation] = useState<string>(user?.userLocation || "");
+  const [fullName, setFullName] = useState<string>("");
+  const [email, setEmail] = useState<string>("");
+  const [phone, setPhone] = useState<string>("");
+  const [location, setLocation] = useState<string>("");
   const [currentPassword, setCurrentPassword] = useState<string>("");
   const [newPassword, setNewPassword] = useState<string>("");
   const [confirmPassword, setConfirmPassword] = useState<string>("");
-  const [profilePicture, setProfilePicture] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
@@ -52,7 +52,7 @@ export default function Page() {
       const data = res.data;
 
       toast.success(data?.message || "Profile updated successfully");
-      router.refresh();
+      router.push("/profile");
     } catch (err: any) {
       console.error(err);
       const message =
@@ -65,6 +65,33 @@ export default function Page() {
     }
   };
 
+  useEffect(() => {
+    if (!user?.id) return;
+
+    const fetchUser = async () => {
+      setLoading(true);
+      try {
+        const response = await axios.get(`/api/users/${user.id}`);
+        setFetchedUser(response.data.user);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchUser();
+  }, [user]);
+
+  useEffect(() => {
+    if (fetchedUser) {
+      setFullName(fetchedUser.fullname || "");
+      setEmail(fetchedUser.email || "");
+      setPhone(fetchedUser.phoneNum || "");
+      setLocation(fetchedUser.userLocation || "");
+    }
+  }, [fetchedUser]);
+
   return (
     <div className="p-6">
       <div className="max-w-4xl mx-auto">
@@ -76,34 +103,16 @@ export default function Page() {
           <h2 className="text-lg font-semibold mb-4">Profile</h2>
 
           <div className="grid grid-cols-1 gap-4">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
-              <div className="sm:col-span-2">
-                <label className="block text-sm font-medium mb-1">
-                  Full Name
-                </label>
-                <input
-                  type="text"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  className="w-full border p-3 rounded"
-                />
-              </div>
-
-              <div className="flex flex-col items-start">
-                <label className="block text-sm font-medium mb-1">
-                  Profile Picture
-                </label>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) =>
-                    setProfilePicture(
-                      (e.target as HTMLInputElement).files?.[0] ?? null
-                    )
-                  }
-                  className="w-full"
-                />
-              </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">
+                Full Name
+              </label>
+              <input
+                type="text"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                className="w-full border p-3 rounded"
+              />
             </div>
 
             <div>

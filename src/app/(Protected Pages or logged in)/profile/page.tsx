@@ -12,6 +12,7 @@ import {
   Clock,
   MapPinIcon,
   TrendingUp,
+  Loader2,
 } from "lucide-react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
@@ -21,6 +22,7 @@ import toast from "react-hot-toast";
 export default function ProfilePage() {
   const { data: session } = useSession();
   const useableUser = (session as any)?.user;
+  const [fetchedUser, setFetchedUser] = useState(null) as any;
 
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -40,8 +42,21 @@ export default function ProfilePage() {
     }
   };
 
+  const fetchUser = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.get(`/api/users/${userId}`);
+      setFetchedUser(response?.data?.user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
     if (useableUser) {
+      fetchUser();
       fetchUserBookings();
     }
 
@@ -91,52 +106,59 @@ export default function ProfilePage() {
       <div className="max-w-6xl mx-auto space-y-12">
         {/* Profile Header */}
         <div className="bg-white rounded-3xl p-8 md:p-10 shadow-lg transition-all">
-          <div className="flex flex-col md:flex-row items-center gap-8">
-            <div className="relative w-32 h-32 md:w-40 md:h-40 rounded-full overflow-hidden shadow-lg ring-4 ring-[#144736] ring-opacity-10 bg-[#144736] flex items-center justify-center text-white text-5xl font-bold">
-              {useableUser?.fullname?.[0]?.toUpperCase() || "U"}
+          {loading === true ? (
+            <div className="flex gap-2 items-center w-full justify-center p-20">
+              <Loader2 className="animate-spin" />
+              Loading...
             </div>
-
-            <div className="flex-1 text-center md:text-left">
-              <h1
-                className="text-3xl md:text-4xl font-bold mb-4"
-                style={{ color: "#144736" }}
-              >
-                {useableUser?.fullname}
-              </h1>
-
-              <div
-                className="space-y-2 text-base md:text-lg opacity-90"
-                style={{ color: "#144736" }}
-              >
-                <p className="flex items-center gap-2 justify-center md:justify-start">
-                  <Mail className="w-5 h-5 shrink-0" />
-                  <span className="break-all">{useableUser?.email}</span>
-                </p>
-
-                <p className="flex items-center gap-2 justify-center md:justify-start">
-                  <MapPin className="w-5 h-5 shrink-0" />{" "}
-                  {useableUser?.userLocation}
-                </p>
-
-                {useableUser?.phoneNum && (
-                  <p className="flex items-center gap-2 justify-center md:justify-start">
-                    <Phone className="w-5 h-5 shrink-0" />{" "}
-                    {useableUser?.phoneNum}
-                  </p>
-                )}
+          ) : (
+            <div className="flex flex-col md:flex-row items-center gap-8">
+              <div className="relative w-32 h-32 md:w-40 md:h-40 rounded-full overflow-hidden shadow-lg ring-4 ring-[#144736] ring-opacity-10 bg-[#144736] flex items-center justify-center text-white text-5xl font-bold">
+                {fetchedUser?.fullname?.[0]?.toUpperCase() || "U"}
               </div>
 
-              <div className="mt-6">
-                <Link
-                  href="/profile/edit"
-                  className="inline-flex items-center gap-2 px-6 md:px-8 py-3 bg-[#144736] text-white rounded-full font-semibold hover:opacity-90 transition-all"
+              <div className="flex-1 text-center md:text-left">
+                <h1
+                  className="text-3xl md:text-4xl font-bold mb-4"
+                  style={{ color: "#144736" }}
                 >
-                  <Edit3 className="w-4 h-4" />
-                  Edit Profile
-                </Link>
+                  {fetchedUser?.fullname}
+                </h1>
+
+                <div
+                  className="space-y-2 text-base md:text-lg opacity-90"
+                  style={{ color: "#144736" }}
+                >
+                  <p className="flex items-center gap-2 justify-center md:justify-start">
+                    <Mail className="w-5 h-5 shrink-0" />
+                    <span className="break-all">{fetchedUser?.email}</span>
+                  </p>
+
+                  <p className="flex items-center gap-2 justify-center md:justify-start">
+                    <MapPin className="w-5 h-5 shrink-0" />{" "}
+                    {fetchedUser?.userLocation}
+                  </p>
+
+                  {fetchedUser?.phoneNum && (
+                    <p className="flex items-center gap-2 justify-center md:justify-start">
+                      <Phone className="w-5 h-5 shrink-0" />{" "}
+                      {fetchedUser?.phoneNum}
+                    </p>
+                  )}
+                </div>
+
+                <div className="mt-6">
+                  <Link
+                    href="/profile/edit"
+                    className="inline-flex items-center gap-2 px-6 md:px-8 py-3 bg-[#144736] text-white rounded-full font-semibold hover:opacity-90 transition-all"
+                  >
+                    <Edit3 className="w-4 h-4" />
+                    Edit Profile
+                  </Link>
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </div>
 
         {/* My Expeditions Section */}
@@ -253,19 +275,11 @@ export default function ProfilePage() {
                     </div>
 
                     <Link
-                      href={`/expeditions/${booking.expedition?._id}`}
+                      href={`/booking/${booking?._id}`}
                       className="mt-4 block w-full text-center px-4 py-2 bg-[#144736] text-white rounded-lg font-semibold hover:opacity-90 transition-all"
                     >
                       View Details
                     </Link>
-                    {booking.status !== "canceled" && (
-                      <button
-                        onClick={() => handleCancel(booking._id)}
-                        className="mt-4 block w-full text-center px-4 py-2 bg-red-500 text-white rounded-lg font-semibold hover:opacity-90 transition-all"
-                      >
-                        Cancel Booking
-                      </button>
-                    )}
                   </div>
                 </div>
               ))}

@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
       agreeToTerms !== true
     ) {
       return NextResponse.json(
-        { success: false, error: "Missing required booking fields" },
+        { error: "Missing required booking fields" },
         { status: 400 }
       );
     }
@@ -62,11 +62,11 @@ export async function POST(req: NextRequest) {
 
     const booking = await Booking.create(bookingData);
 
-    return NextResponse.json({ success: true, booking }, { status: 201 });
+    return NextResponse.json({ booking }, { status: 201 });
   } catch (error) {
     console.error(error);
     return NextResponse.json(
-      { success: false, error: "Failed to create booking" },
+      { error: "Failed to create booking" },
       { status: 500 }
     );
   }

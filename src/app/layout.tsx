@@ -28,7 +28,7 @@ export default function RootLayout({
     <html lang="en" className={cormorant.className}>
       <body>
         <SessionProvider>
-          <Toaster position="top-center" />
+          <Toaster position="bottom-center" />
           <Navbar />
           {children}
           <Footer />

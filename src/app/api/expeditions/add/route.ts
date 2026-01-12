@@ -27,11 +27,11 @@ export async function POST(req: NextRequest) {
 
     const expedition = await Expedition.create(expeditionData);
 
-    return NextResponse.json({ success: true, expedition }, { status: 201 });
+    return NextResponse.json({ expedition }, { status: 201 });
   } catch (error) {
     console.error(error);
     return NextResponse.json(
-      { success: false, error: "Failed to add expedition" },
+      { error: "Failed to add expedition" },
       { status: 500 }
     );
   }

@@ -62,7 +62,7 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     console.error(error);
     return NextResponse.json(
-      { success: false, error: "Failed to add booking" },
+      { error: "Failed to add booking" },
       { status: 500 }
     );
   }

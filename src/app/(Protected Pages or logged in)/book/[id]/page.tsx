@@ -4,7 +4,7 @@ import { Expedition } from "@/interfaces/expedition";
 import axios from "axios";
 import { Loader2 } from "lucide-react";
 import { useSession } from "next-auth/react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 
@@ -12,6 +12,8 @@ function Page() {
   const { id } = useParams();
   const [expedition, setExpedition] = useState<Expedition | null>(null);
   const [loading, setLoading] = useState(true);
+
+  const router = useRouter();
 
   const { data: session } = useSession();
 
@@ -99,6 +101,8 @@ function Page() {
       setDietaryRestrictions("");
       setMedicalConditions("");
       setAgreeToTerms(false);
+
+      router.push("/expeditions");
     } catch (err) {
       console.error(err);
       toast.error("Error submitting booking.");
