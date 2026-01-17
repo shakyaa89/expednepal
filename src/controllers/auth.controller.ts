@@ -7,7 +7,7 @@ export const registerUser = async (
   password: string,
   phoneNum: string,
   userLocation: string,
-  role?: string
+  role?: string,
 ) => {
   const existingUser = await User.findOne({ email });
   if (existingUser) {
@@ -23,6 +23,7 @@ export const registerUser = async (
     phoneNum,
     userLocation,
     role: role || "user",
+    hasOnboarded: false,
   });
 
   await newUser.save();
@@ -53,7 +54,15 @@ export const updateUser = async (
     userLocation?: string;
     currentPassword?: string;
     newPassword?: string;
-  }
+    hasOnboarded?: boolean;
+    preferences?: {
+      experienceLevel?: string;
+      preferredDurationDays?: number;
+      budget?: string;
+      location?: string;
+      fitnessLevel?: string;
+    };
+  },
 ) => {
   const user = await User.findById(id);
 
@@ -70,6 +79,15 @@ export const updateUser = async (
   if (updates.fullname) user.fullname = updates.fullname;
   if (updates.phoneNum) user.phoneNum = updates.phoneNum;
   if (updates.userLocation) user.userLocation = updates.userLocation;
+  if (typeof updates.hasOnboarded === "boolean") {
+    user.hasOnboarded = updates.hasOnboarded;
+  }
+  if (updates.preferences) {
+    user.preferences = {
+      ...user.preferences,
+      ...updates.preferences,
+    } as any;
+  }
 
   // Handle password change: require currentPassword to match
   if (updates.newPassword) {

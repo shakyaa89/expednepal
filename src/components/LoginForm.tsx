@@ -3,7 +3,7 @@
 import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
-import { signIn } from "next-auth/react";
+import { getSession, signIn } from "next-auth/react";
 import toast from "react-hot-toast";
 
 function LoginForm() {
@@ -33,7 +33,13 @@ function LoginForm() {
           toast.error("Invalid email or password");
         }
       } else if (res?.ok) {
-        router.push("/"); // redirect after login
+        const session = await getSession();
+        const hasOnboarded = (session as any)?.user?.hasOnboarded;
+        if (hasOnboarded) {
+          router.push("/");
+        } else {
+          router.push("/onboarding");
+        }
         toast.success("Logged in successfully");
       }
     } catch (error) {

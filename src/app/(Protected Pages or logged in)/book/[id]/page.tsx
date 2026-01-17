@@ -114,7 +114,7 @@ function Page() {
   return (
     <div className="min-h-screen bg-gray-50 py-8 px-4">
       {showSuccessModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
+        <div className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm">
           <div
             className="absolute inset-0 bg-black/50"
             onClick={() => setShowSuccessModal(false)}

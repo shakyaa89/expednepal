@@ -2,6 +2,7 @@ import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { loginUser } from "@/controllers/auth.controller";
 import connectDB from "@/lib/db";
+import User from "@/models/user.model";
 
 export const { handlers, auth } = NextAuth({
   session: {
@@ -22,7 +23,7 @@ export const { handlers, auth } = NextAuth({
         try {
           const login = await loginUser(
             credentials.email as string,
-            credentials.password as string
+            credentials.password as string,
           );
 
           if (!login) return null;
@@ -36,6 +37,8 @@ export const { handlers, auth } = NextAuth({
             role: user.role,
             phoneNum: user.phoneNum,
             userLocation: user.userLocation,
+            hasOnboarded: user.hasOnboarded,
+            preferences: user.preferences,
           };
         } catch {
           return null;
@@ -52,6 +55,18 @@ export const { handlers, auth } = NextAuth({
         token.role = user.role;
         token.phoneNum = user.phoneNum;
         token.userLocation = user.userLocation;
+        token.hasOnboarded = user.hasOnboarded;
+        token.preferences = user.preferences;
+      }
+      if (!user && token?.id) {
+        await connectDB();
+        const dbUser = await User.findById(token.id).select(
+          "hasOnboarded preferences",
+        );
+        if (dbUser) {
+          token.hasOnboarded = dbUser.hasOnboarded;
+          token.preferences = dbUser.preferences;
+        }
       }
       return token;
     },
@@ -64,6 +79,8 @@ export const { handlers, auth } = NextAuth({
         session.user.user = token.user;
         session.user.phoneNum = token.phoneNum;
         session.user.userLocation = token.userLocation;
+        session.user.hasOnboarded = token.hasOnboarded;
+        session.user.preferences = token.preferences;
       }
       return session;
     },

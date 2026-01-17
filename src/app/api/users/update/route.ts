@@ -16,12 +16,14 @@ export async function PATCH(req: Request) {
       userLocation,
       currentPassword,
       newPassword,
+      hasOnboarded,
+      preferences,
     } = body;
 
     if (!id) {
       return NextResponse.json(
         { message: "User id is required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -32,6 +34,8 @@ export async function PATCH(req: Request) {
       userLocation,
       currentPassword,
       newPassword,
+      hasOnboarded,
+      preferences,
     });
 
     const userObj = updated.toObject ? updated.toObject() : updated;
@@ -42,7 +46,7 @@ export async function PATCH(req: Request) {
     console.log(error);
     return NextResponse.json(
       { message: error.message || "Error updating user" },
-      { status: 400 }
+      { status: 400 },
     );
   }
 }

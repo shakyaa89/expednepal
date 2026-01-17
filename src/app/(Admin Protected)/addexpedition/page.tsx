@@ -5,6 +5,7 @@ import axios from "axios";
 import Link from "next/link";
 import { useState } from "react";
 import toast from "react-hot-toast";
+import { useRouter } from "next/navigation";
 
 interface Itinerary {
   day: number;
@@ -44,6 +45,8 @@ export default function AddExpeditionPage() {
 
   const [imagePreviews, setImagePreviews] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
+
+  const router = useRouter();
 
   const highlightsArray = useFieldArray({
     control,
@@ -107,7 +110,7 @@ export default function AddExpeditionPage() {
       toast.success("Expedition added!");
       reset();
       setImagePreviews([]);
-      console.log(finalData);
+      router.push("/expeditionslist");
     } catch (err) {
       console.error(err);
       alert("Error adding expedition");

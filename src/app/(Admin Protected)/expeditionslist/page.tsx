@@ -19,7 +19,7 @@ export default function Page() {
   const [expeditions, setExpeditions] = useState<Expedition[]>([]);
 
   const [deleteModal, setShowDeleteModal] = useState(false);
-
+  const [deleting, setDeleting] = useState(false);
   const [expeditionIdDelete, setExpeditionIdDelete] = useState("");
 
   async function fetchExpedition() {
@@ -32,12 +32,16 @@ export default function Page() {
   }
 
   async function deleteExpedition(id: string) {
+    setDeleting(true);
     try {
       const response = await axios.delete(`/api/expeditions/${id}`);
       toast.success(response?.data?.message);
+      setShowDeleteModal(false);
       fetchExpedition();
     } catch (error) {
       console.log(error);
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -48,7 +52,7 @@ export default function Page() {
   return (
     <div>
       {deleteModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
+        <div className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm">
           <div
             className="absolute inset-0 bg-black/50"
             onClick={() => setShowDeleteModal(false)}
@@ -64,14 +68,14 @@ export default function Page() {
 
             <div className="flex justify-end gap-2">
               <button
+                disabled={deleting}
                 onClick={() => {
                   deleteExpedition(expeditionIdDelete);
-                  setShowDeleteModal(false);
                   setExpeditionIdDelete("");
                 }}
-                className="px-4 py-2 bg-red-600 text-white rounded-md hover:brightness-105"
+                className="px-4 py-2 bg-red-600 text-white rounded-md hover:brightness-105 disabled:opacity-80"
               >
-                Delete
+                {deleting ? "Deleting..." : "Delete"}
               </button>
               <button
                 onClick={() => setShowDeleteModal(false)}

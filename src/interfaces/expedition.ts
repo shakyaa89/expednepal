@@ -32,6 +32,14 @@ export interface User {
   phoneNum: string;
   userLocation: string;
   role: string;
+  hasOnboarded?: boolean;
+  preferences?: {
+    experienceLevel?: string;
+    preferredDurationDays?: number;
+    budget?: string;
+    location?: string;
+    fitnessLevel?: string;
+  };
 }
 
 export interface Booking {

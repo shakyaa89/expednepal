@@ -165,7 +165,6 @@ export default function BookingDetailsPage() {
             <div className="bg-white rounded-3xl shadow-lg overflow-hidden">
               <div className="relative h-64 md:h-80 bg-linear-to-br from-[#144736] to-[#2a6b4f]">
                 {booking.expedition?.images?.[0] ? (
-                  // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={booking.expedition.images[0]}
                     alt="expedition"
