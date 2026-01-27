@@ -1,6 +1,5 @@
 "use client";
 import axios from "axios";
-import { set } from "mongoose";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
@@ -21,11 +20,14 @@ export default function Page() {
   const [deleteModal, setShowDeleteModal] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [expeditionIdDelete, setExpeditionIdDelete] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 10;
 
   async function fetchExpedition() {
     try {
       const response = await axios.get("/api/expeditions");
       setExpeditions(response?.data?.data);
+      setCurrentPage(1);
     } catch (error) {
       console.log(error);
     }
@@ -48,6 +50,14 @@ export default function Page() {
   useEffect(() => {
     fetchExpedition();
   }, []);
+
+  const totalPages = Math.max(1, Math.ceil(expeditions.length / pageSize));
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+  const startIndex = (safeCurrentPage - 1) * pageSize;
+  const paginatedExpeditions = expeditions.slice(
+    startIndex,
+    startIndex + pageSize,
+  );
 
   return (
     <div>
@@ -89,9 +99,14 @@ export default function Page() {
       )}
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
-        <h1 className="text-xl sm:text-2xl font-semibold">
-          Manage Expeditions
-        </h1>
+        <div className="flex flex-col gap-1">
+          <h1 className="text-xl sm:text-2xl font-semibold">
+            Manage Expeditions
+          </h1>
+          <p className="text-xs sm:text-sm text-gray-500">
+            Showing {paginatedExpeditions.length} of {expeditions.length}
+          </p>
+        </div>
         <Link
           href="/admin/addexpedition"
           className="px-4 py-2 bg-[#144736] text-white rounded text-sm sm:text-base w-fit"
@@ -112,7 +127,7 @@ export default function Page() {
             </tr>
           </thead>
           <tbody>
-            {expeditions.map((e) => (
+            {paginatedExpeditions.map((e) => (
               <tr
                 key={e._id}
                 className="border-b border-black/20 last:border-b-0 text-sm"
@@ -144,6 +159,28 @@ export default function Page() {
             ))}
           </tbody>
         </table>
+      </div>
+
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mt-4">
+        <p className="text-xs sm:text-sm text-gray-500">
+          Page {safeCurrentPage} of {totalPages}
+        </p>
+        <div className="flex gap-2">
+          <button
+            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+            disabled={safeCurrentPage === 1}
+            className="px-3 py-1 border border-gray-300 rounded text-xs sm:text-sm disabled:opacity-50"
+          >
+            Previous
+          </button>
+          <button
+            onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+            disabled={safeCurrentPage === totalPages}
+            className="px-3 py-1 border border-gray-300 rounded text-xs sm:text-sm disabled:opacity-50"
+          >
+            Next
+          </button>
+        </div>
       </div>
     </div>
   );

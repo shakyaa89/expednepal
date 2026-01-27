@@ -45,8 +45,8 @@ export default function Page() {
         email,
         phoneNum: phone,
         userLocation: location,
-        currentPassword: currentPassword || undefined,
-        newPassword: newPassword || undefined,
+        currentPassword: currentPassword || null,
+        newPassword: newPassword || null,
       });
 
       const data = res.data;

@@ -14,6 +14,7 @@ import {
   TrendingUp,
   Loader2,
 } from "lucide-react";
+import { Expedition } from "@/interfaces/expedition";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -27,6 +28,11 @@ export default function ProfilePage() {
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [cancelling, setCancelling] = useState(false);
+  const [expeditions, setExpeditions] = useState<Expedition[]>([]);
+  const [recommendedExpeditions, setRecommendedExpeditions] = useState<
+    Expedition[]
+  >([]);
+  const [recommendationsLoading, setRecommendationsLoading] = useState(false);
 
   const userId = useableUser?.id;
 
@@ -54,6 +60,92 @@ export default function ProfilePage() {
     }
   };
 
+  const fetchExpeditions = async () => {
+    try {
+      const response = await axios.get("/api/expeditions");
+      setExpeditions(response?.data?.data || []);
+      return response?.data?.data || [];
+    } catch (error) {
+      console.error("Error fetching expeditions:", error);
+      return [];
+    }
+  };
+
+  const buildRecommendations = (
+    allExpeditions: Expedition[],
+    currentBookings: any[],
+  ) => {
+    if (!currentBookings?.length || !allExpeditions?.length) {
+      setRecommendedExpeditions([]);
+      return;
+    }
+
+    const bookedExpeditions = currentBookings
+      .map((booking) => booking?.expedition)
+      .filter(Boolean);
+
+    const bookedIds = new Set(
+      bookedExpeditions.map((exp: Expedition) => exp?._id).filter(Boolean),
+    );
+
+    const preferredLocations = new Set(
+      bookedExpeditions
+        .map((exp: Expedition) => exp?.location?.toLowerCase())
+        .filter(Boolean),
+    );
+
+    const preferredDifficulties = new Set(
+      bookedExpeditions
+        .map((exp: Expedition) => exp?.difficulty?.toLowerCase())
+        .filter(Boolean),
+    );
+
+    const preferredBudgets = new Set(
+      bookedExpeditions
+        .map((exp: Expedition) => exp?.budget?.toLowerCase())
+        .filter(Boolean),
+    );
+
+    const scored = allExpeditions
+      .filter((expedition) => !bookedIds.has(expedition?._id))
+      .map((expedition) => {
+        let score = 0;
+        if (
+          expedition?.location &&
+          preferredLocations.has(expedition.location.toLowerCase())
+        ) {
+          score += 2;
+        }
+        if (
+          expedition?.difficulty &&
+          preferredDifficulties.has(expedition.difficulty.toLowerCase())
+        ) {
+          score += 2;
+        }
+        if (
+          expedition?.budget &&
+          preferredBudgets.has(expedition.budget.toLowerCase())
+        ) {
+          score += 1;
+        }
+        return { expedition, score };
+      })
+      .filter((item) => item.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 3)
+      .map((item) => item.expedition);
+
+    if (scored.length > 0) {
+      setRecommendedExpeditions(scored);
+      return;
+    }
+
+    const fallback = allExpeditions
+      .filter((expedition) => !bookedIds.has(expedition?._id))
+      .slice(0, 6);
+    setRecommendedExpeditions(fallback);
+  };
+
   useEffect(() => {
     if (useableUser) {
       fetchUser();
@@ -62,6 +154,27 @@ export default function ProfilePage() {
 
     console.log(bookings);
   }, [useableUser]);
+
+  useEffect(() => {
+    const prepareRecommendations = async () => {
+      if (!bookings?.length) {
+        setRecommendedExpeditions([]);
+        return;
+      }
+
+      setRecommendationsLoading(true);
+      try {
+        const allExpeditions = expeditions.length
+          ? expeditions
+          : await fetchExpeditions();
+        buildRecommendations(allExpeditions, bookings);
+      } finally {
+        setRecommendationsLoading(false);
+      }
+    };
+
+    prepareRecommendations();
+  }, [bookings]);
 
   const handleCancel = async (id: string) => {
     setCancelling(true);
@@ -202,7 +315,7 @@ export default function ProfilePage() {
                     <div className="absolute top-3 right-3">
                       <span
                         className={`px-3 py-1 rounded-full text-xs font-semibold ${getStatusColor(
-                          booking.status
+                          booking.status,
                         )}`}
                       >
                         {booking.status.charAt(0).toUpperCase() +
@@ -228,7 +341,7 @@ export default function ProfilePage() {
                         <span>
                           {new Date(booking.startDate).toLocaleDateString(
                             "en-US",
-                            { year: "numeric", month: "long", day: "numeric" }
+                            { year: "numeric", month: "long", day: "numeric" },
                           )}
                         </span>
                       </p>
@@ -255,7 +368,7 @@ export default function ProfilePage() {
                         <TrendingUp className="w-4 h-4 shrink-0" />
                         <span
                           className={`font-semibold ${getDifficultyColor(
-                            booking.expedition?.difficulty
+                            booking.expedition?.difficulty,
                           )}`}
                         >
                           {booking.expedition?.difficulty || "N/A"}
@@ -308,6 +421,115 @@ export default function ProfilePage() {
             </div>
           )}
         </div>
+
+        {/* Recommended Expeditions */}
+        {bookings.length > 0 && (
+          <div className="bg-white rounded-3xl p-8 md:p-10 shadow-lg">
+            <div className="flex items-center justify-between mb-8">
+              <h2
+                className="text-2xl md:text-3xl font-bold"
+                style={{ color: "#144736" }}
+              >
+                Recommended For You
+              </h2>
+              <TrendingUp className="w-8 h-8" style={{ color: "#144736" }} />
+            </div>
+
+            {recommendationsLoading ? (
+              <div className="text-center py-12">
+                <div className="inline-block h-12 w-12 animate-spin rounded-full border-4 border-solid border-[#144736] border-r-transparent"></div>
+                <p className="mt-4 text-[#144736] opacity-70">
+                  Finding similar expeditions...
+                </p>
+              </div>
+            ) : recommendedExpeditions.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {recommendedExpeditions.map((expedition) => (
+                  <Link
+                    key={expedition._id}
+                    href={`/expeditions/${expedition._id}`}
+                    className="bg-[#E7EDE9] rounded-2xl overflow-hidden hover:shadow-xl transition-all hover:-translate-y-1 duration-300"
+                  >
+                    <div className="relative h-48 overflow-hidden bg-linear-to-br from-[#144736] to-[#2a6b4f]">
+                      {expedition.images?.[0] ? (
+                        <img
+                          src={expedition.images[0]}
+                          alt={expedition.title}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center">
+                          <Mountain className="w-16 h-16 text-white opacity-50" />
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="p-5">
+                      <h3
+                        className="text-xl font-bold mb-3 line-clamp-2"
+                        style={{ color: "#144736" }}
+                      >
+                        {expedition.title}
+                      </h3>
+
+                      <div
+                        className="space-y-2 text-sm"
+                        style={{ color: "#144736" }}
+                      >
+                        <p className="flex items-center gap-2 opacity-80">
+                          <Clock className="w-4 h-4 shrink-0" />
+                          <span>{expedition.duration}</span>
+                        </p>
+
+                        <p className="flex items-center gap-2 opacity-80">
+                          <MapPinIcon className="w-4 h-4 shrink-0" />
+                          <span>{expedition.location}</span>
+                        </p>
+
+                        <p className="flex items-center gap-2">
+                          <TrendingUp className="w-4 h-4 shrink-0" />
+                          <span
+                            className={`font-semibold ${getDifficultyColor(
+                              expedition.difficulty,
+                            )}`}
+                          >
+                            {expedition.difficulty}
+                          </span>
+                        </p>
+                      </div>
+
+                      <div className="mt-4 block w-full text-center px-4 py-2 bg-[#144736] text-white rounded-lg font-semibold hover:opacity-90 transition-all">
+                        View Expedition
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-12">
+                <Mountain
+                  className="w-16 h-16 mx-auto mb-4 opacity-30"
+                  style={{ color: "#144736" }}
+                />
+                <p className="text-xl mb-2" style={{ color: "#144736" }}>
+                  No recommendations yet
+                </p>
+                <p
+                  className="text-sm opacity-70 mb-6"
+                  style={{ color: "#144736" }}
+                >
+                  Explore more expeditions to get tailored suggestions
+                </p>
+                <Link
+                  href="/expeditions"
+                  className="inline-block px-6 py-3 bg-[#144736] text-white rounded-full font-semibold hover:opacity-90 transition-all"
+                >
+                  Browse Expeditions
+                </Link>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* CTA */}
         <div className="rounded-3xl p-12 text-center bg-[#144736] shadow-lg hover:shadow-2xl transition-all hover:-translate-y-2 duration-300">
