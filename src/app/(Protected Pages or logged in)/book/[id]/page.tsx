@@ -214,7 +214,7 @@ function Page() {
                       value={startDate}
                       onChange={(e) => setStartDate(e.target.value)}
                       min={
-                        new Date(Date.now() + 24 * 60 * 60 * 1000)
+                        new Date(Date.now() + 24 * 60 * 60 * 1000) // create variable
                           .toISOString()
                           .split("T")[0]
                       }
