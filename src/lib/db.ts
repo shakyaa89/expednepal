@@ -11,7 +11,7 @@ export default async function connectDB() {
     console.log("No URI");
     return;
   }
-
+  console.log("MONGO_URI used by connectDB:", process.env.MONGO_URI);
   const conn = await mongoose.connect(uri);
   isConnected = conn.connections[0].readyState === 1;
   console.log("Connected to DB");

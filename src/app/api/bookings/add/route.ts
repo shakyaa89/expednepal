@@ -53,10 +53,11 @@ export async function POST(req: NextRequest) {
 
     console.log(bookingData);
 
-    await Booking.create(bookingData);
+    const booking = await Booking.create(bookingData);
 
     return NextResponse.json(
-      { message: "Booking added successfully" },
+      { message: "Booking added successfully", bookingId: booking._id },
+
       { status: 201 }
     );
   } catch (error) {

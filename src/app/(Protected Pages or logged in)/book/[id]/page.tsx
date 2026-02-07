@@ -89,6 +89,14 @@ function Page() {
 
       const response = await axios.post("/api/bookings/add", payload);
 
+      await axios.post('/api/bookings/send-email', {
+        customer_email: user?.email,
+        customer_name: user?.fullname,
+        expedition_name: expedition?.title,
+        booking_id: response?.data?.bookingId,
+        total_price: expedition?.price,
+      });
+
       setShowSuccessModal(true);
       toast.success(response?.data?.message || "Booking submitted");
 
@@ -110,6 +118,7 @@ function Page() {
       setSubmitting(false);
     }
   };
+
 
   return (
     <div className="min-h-screen bg-gray-50 py-8 px-4">
